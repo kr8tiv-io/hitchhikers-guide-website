@@ -1,7 +1,8 @@
-import { Environment, Lightformer } from '@react-three/drei'
+import { Environment } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import type { AmbientLight, DirectionalLight, HemisphereLight, PointLight } from 'three'
+import { HDRI } from '../lib/assets'
 import { sampleChoreography } from '../lib/choreography'
 import { lerp } from '../lib/math'
 import { experience } from '../state/experience'
@@ -13,50 +14,45 @@ export function Lights({ mobile }: { mobile: boolean }) {
   const fill = useRef<DirectionalLight>(null)
   const rim = useRef<PointLight>(null)
   const cyan = useRef<PointLight>(null)
-  const gallery = useRef<DirectionalLight>(null)
-  const galleryFill = useRef<PointLight>(null)
 
   useFrame(() => {
     const shot = sampleChoreography(experience.progress, mobile)
-    const d = shot.darkness
-    const galleryOn = shot.stationOpacity.some((value) => value > 0.04) ? 1 : 0
-    if (ambient.current) ambient.current.intensity = lerp(0.72, 0.22, d) + galleryOn * 0.04
-    if (hemi.current) hemi.current.intensity = lerp(0.55, 0.22, d)
+    const gallery = shot.galleryOn
+    const d = 1 - gallery
+    if (ambient.current) ambient.current.intensity = lerp(0.12, 0.42, gallery)
+    if (hemi.current) hemi.current.intensity = lerp(0.1, 0.48, gallery)
     if (key.current) {
-      key.current.intensity = lerp(1.55, 1.05, d) + galleryOn * 0.2
-      key.current.color.set(d > 0.5 ? '#f8fafc' : '#ffffff')
+      key.current.intensity = lerp(1.55, 1.92, gallery) + shot.finale * 0.35
+      key.current.color.set(gallery > 0.5 ? '#fffaf4' : '#f4f7fb')
     }
-    if (fill.current) fill.current.intensity = lerp(0.55, 0.32, d) + galleryOn * 0.12
-    if (rim.current) rim.current.intensity = lerp(0.35, 1.4, d)
-    if (cyan.current) cyan.current.intensity = lerp(0.15, 1.8, d) + shot.wormhole * 1.4
-    if (gallery.current) gallery.current.intensity = galleryOn * 1.15
-    if (galleryFill.current) galleryFill.current.intensity = galleryOn * 0.85
+    if (fill.current) fill.current.intensity = lerp(0.22, 0.68, gallery)
+    if (rim.current) rim.current.intensity = lerp(1.7, 0.42, gallery) + shot.finale * 0.4
+    if (cyan.current) cyan.current.intensity = lerp(1.35, 0.12, gallery) + shot.wormhole * 1.2 + shot.aperture * 1.6
+    void d
+  })
+
+  useFrame((state) => {
+    const shot = sampleChoreography(experience.progress, mobile)
+    state.scene.environmentIntensity = lerp(0.42, 1.05, shot.galleryOn) + shot.finale * 0.18
   })
 
   return (
     <>
-      <ambientLight ref={ambient} intensity={0.72} />
-      <hemisphereLight ref={hemi} args={['#ffffff', '#dbe4ee', 0.55]} />
+      <ambientLight ref={ambient} intensity={0.46} />
+      <hemisphereLight ref={hemi} args={['#ffffff', '#d7e2ee', 0.52]} />
       <directionalLight
         ref={key}
-        position={[3.4, 5.2, 4.2]}
-        intensity={1.55}
+        position={[-3.8, 5.8, 3.6]}
+        intensity={2.05}
         castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        shadow-mapSize-width={mobile ? 1024 : 2048}
+        shadow-mapSize-height={mobile ? 1024 : 2048}
+        shadow-bias={-0.00018}
       />
-      <directionalLight ref={fill} position={[-3.8, 1.6, 2.4]} intensity={0.55} color="#e2e8f0" />
-      <pointLight ref={rim} position={[-2.4, 1.8, -2.2]} intensity={0.35} color="#67e8f9" distance={12} />
-      <pointLight ref={cyan} position={[0, -0.4, 1.8]} intensity={0.15} color="#22d3ee" distance={10} />
-      <directionalLight ref={gallery} position={[2.6, 3.8, 3.4]} intensity={0} color="#ffffff" />
-      <pointLight ref={galleryFill} position={[0.2, 0.6, 2.4]} intensity={0} color="#f8fafc" distance={9} />
-      <Environment resolution={256} environmentIntensity={0.95}>
-        <Lightformer intensity={3.6} position={[0, 4, -6]} scale={[12, 8, 1]} />
-        <Lightformer intensity={1.8} color="#ffffff" position={[-6, 1, 2]} scale={[6, 8, 1]} />
-        <Lightformer intensity={1.4} color="#e0f2fe" position={[6, 0.5, 1]} scale={[5, 7, 1]} />
-        <Lightformer intensity={0.9} color="#67e8f9" position={[0, 1.4, 4]} scale={[8, 5, 1]} />
-        <Lightformer intensity={0.7} color="#0f172a" position={[0, -4, 2]} scale={[10, 4, 1]} />
-      </Environment>
+      <directionalLight ref={fill} position={[4.4, 1.6, 2.8]} intensity={0.7} color="#e8f1fb" />
+      <pointLight ref={rim} position={[2.4, 2.2, -2.2]} intensity={0.48} color="#9be7f5" distance={14} />
+      <pointLight ref={cyan} position={[0.4, -0.4, 1.8]} intensity={0.18} color="#67e8f9" distance={11} />
+      <Environment files={HDRI} environmentIntensity={1.08} />
     </>
   )
 }

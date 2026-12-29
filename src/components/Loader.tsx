@@ -11,7 +11,7 @@ export function Loader() {
     const video = document.createElement('video')
     video.preload = 'auto'
     video.muted = true
-    video.src = '/video/v2-03-wormhole-warp.mp4'
+    video.src = '/video/vortex-tunnel.mp4'
     const onReady = () => setVideoReady(true)
     video.addEventListener('loadeddata', onReady)
     video.load()

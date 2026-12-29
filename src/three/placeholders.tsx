@@ -1,4 +1,3 @@
-import { Text } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import type { Group, Mesh } from 'three'
@@ -70,36 +69,40 @@ export function BabelFishCapsule({ glow }: { glow: number }) {
   )
 }
 
-export function DeepThoughtMonolith({ glow }: { glow: number }) {
+export function SubEthaBeacon({ glow }: { glow: number }) {
   return (
-    <group rotation={[0.04, -0.22, 0]}>
+    <group>
       <mesh>
-        <boxGeometry args={[0.72, 1.05, 0.16]} />
-        <meshStandardMaterial
-          color="#0f172a"
-          metalness={0.78}
-          roughness={0.28}
-          emissive="#082f49"
-          emissiveIntensity={0.2 + glow * 0.35}
-        />
+        <cylinderGeometry args={[0.12, 0.16, 0.72, 24]} />
+        <meshStandardMaterial color="#f8fafc" metalness={0.72} roughness={0.22} />
       </mesh>
-      <mesh position={[0, 0, 0.085]}>
-        <boxGeometry args={[0.62, 0.94, 0.02]} />
-        <meshStandardMaterial color="#111827" metalness={0.55} roughness={0.35} />
+      <mesh position={[0, 0.42, 0]}>
+        <sphereGeometry args={[0.09, 16, 16]} />
+        <meshStandardMaterial color="#5eead4" emissive="#2dd4bf" emissiveIntensity={1.4 + glow} metalness={0.2} roughness={0.18} />
       </mesh>
-      <Text
-        position={[0, 0.02, 0.11]}
-        fontSize={0.42}
-        color="#67e8f9"
-        anchorX="center"
-        anchorY="middle"
-        letterSpacing={-0.04}
-      >
-        42
-      </Text>
-      <mesh position={[0, -0.46, 0.1]}>
-        <boxGeometry args={[0.42, 0.025, 0.02]} />
-        <meshStandardMaterial color="#22d3ee" emissive="#22d3ee" emissiveIntensity={0.6 + glow} metalness={0.4} roughness={0.3} />
+    </group>
+  )
+}
+
+export function DontPanicEmblem({ glow }: { glow: number }) {
+  return (
+    <mesh>
+      <cylinderGeometry args={[0.42, 0.42, 0.08, 48]} />
+      <meshStandardMaterial color="#f8fafc" metalness={0.35} roughness={0.28} emissive="#fb7185" emissiveIntensity={0.08 + glow * 0.2} />
+    </mesh>
+  )
+}
+
+export function HeartOfGoldShip({ glow }: { glow: number }) {
+  return (
+    <group rotation={[0.2, -0.6, 0.05]}>
+      <mesh>
+        <sphereGeometry args={[0.28, 24, 16]} />
+        <meshStandardMaterial color="#f8fafc" metalness={0.55} roughness={0.22} />
+      </mesh>
+      <mesh position={[0, 0, -0.28]}>
+        <sphereGeometry args={[0.08, 16, 16]} />
+        <meshStandardMaterial color="#f6d58a" emissive="#f59e0b" emissiveIntensity={1.1 + glow} />
       </mesh>
     </group>
   )

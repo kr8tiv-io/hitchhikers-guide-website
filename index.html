@@ -3,18 +3,49 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       name="description"
-      content="The Hitchhiker's Guide to Web Design. Visual-first 3D web experiences built at light speed."
+      content="The Hitchhiker's Guide to Web Design. Describe your site. Approve the design. Build it with Grok."
     />
-    <link rel="preload" href="/models/hitchhiker-droid-rigged.glb" as="fetch" crossorigin />
-    <link rel="preload" href="/models/hitchhiker-globe-web.glb" as="fetch" crossorigin />
-    <link rel="preload" href="/models/hitchhiker-orbital-ring.glb" as="fetch" crossorigin />
-    <link rel="preload" href="/video/v2-03-wormhole-warp.mp4" as="video" type="video/mp4" />
+    <link rel="preload" href="/video/gallery-hero-poster.webp" as="image" type="image/webp" />
     <title>The Hitchhiker's Guide to Web Design</title>
+    <style>
+      html, body { margin: 0; background: #f4f7fa; color: #0b1220; font-family: Georgia, serif; }
+      #static-shell { padding: 5.5rem 1.25rem 2rem; max-width: 42rem; }
+      #static-shell h1 { font-size: clamp(2.2rem, 8vw, 4rem); line-height: 0.95; margin: 0 0 1rem; }
+      #static-shell img { width: 100%; height: auto; display: block; margin: 1rem 0; background: #e8eef4; }
+      #static-shell a { color: #0b1220; }
+    </style>
   </head>
   <body>
+    <div id="static-shell">
+      <h1>The Hitchhiker&apos;s Guide to Web Design</h1>
+      <p>Describe your site. Approve the design. Build it with Grok.</p>
+      <p>A free, open-source website builder you run locally.</p>
+      <img src="/video/gallery-hero-poster.webp" alt="Bright gallery studio behind the Hitchhiker droid." width="1920" height="1080" />
+      <p><a href="#try">Try the guided sample</a></p>
+      <section id="showcase">
+        <h2>Approved design and built page</h2>
+        <p>A matched Mostly Towels pair will appear here when the real files are available.</p>
+      </section>
+      <section id="try">
+        <h2>What would you build?</h2>
+        <p>Start with Mostly Towels, the Guide&apos;s free sample project.</p>
+        <p>
+          <a href="https://github.com/kr8tiv-ai/hitchhikers-guide-to-web-design#try-it">Open the sample instructions</a>
+        </p>
+      </section>
+      <footer>
+        <p>The Hitchhiker&apos;s Guide to Web Design</p>
+        <p>
+          <a href="https://github.com/kr8tiv-ai/hitchhikers-guide-to-web-design#quick-start">Docs</a>
+          ·
+          <a href="https://github.com/kr8tiv-ai/hitchhikers-guide-to-web-design">GitHub</a>
+        </p>
+        <p>Don&apos;t Panic</p>
+      </footer>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

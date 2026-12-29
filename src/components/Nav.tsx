@@ -1,15 +1,25 @@
-import { REPO_URL } from '../lib/assets'
+import { DOCS_URL, GITHUB_URL } from '../lib/copy'
+import { setMotionOverride } from '../hooks/useExperienceDriver'
 
 type NavProps = {
   dark: boolean
+  motion: boolean
 }
 
-function scrollToProgress(progress: number) {
-  const max = document.documentElement.scrollHeight - window.innerHeight
-  window.scrollTo({ top: max * progress, behavior: 'smooth' })
+function scrollToId(id: string) {
+  const node = document.getElementById(id)
+  if (!node) return
+  node.scrollIntoView({ behavior: motionSafe(), block: 'start' })
+  if (node instanceof HTMLElement) {
+    node.focus({ preventScroll: true })
+  }
 }
 
-export function Nav({ dark }: NavProps) {
+function motionSafe(): ScrollBehavior {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+}
+
+export function Nav({ dark, motion }: NavProps) {
   return (
     <header className={`site-nav ${dark ? 'is-dark' : ''}`}>
       <a
@@ -18,7 +28,8 @@ export function Nav({ dark }: NavProps) {
         aria-label="Guide home"
         onClick={(event) => {
           event.preventDefault()
-          scrollToProgress(0)
+          scrollToId('top')
+          history.replaceState(null, '', '#top')
         }}
       >
         <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -29,35 +40,29 @@ export function Nav({ dark }: NavProps) {
       </a>
       <nav aria-label="Primary">
         <a
-          href="#top"
-          onClick={(event) => {
-            event.preventDefault()
-            scrollToProgress(0)
-          }}
-        >
-          Guide
-        </a>
-        <a
           href="#showcase"
           onClick={(event) => {
             event.preventDefault()
-            scrollToProgress(0.42)
+            scrollToId('showcase')
+            history.pushState(null, '', '#showcase')
           }}
         >
           Showcase
         </a>
-        <a href={REPO_URL} target="_blank" rel="noreferrer">
+        <a href={DOCS_URL} target="_blank" rel="noreferrer">
+          Docs
+        </a>
+        <a href={GITHUB_URL} target="_blank" rel="noreferrer">
           GitHub
         </a>
-        <a
-          href="#hitch"
-          onClick={(event) => {
-            event.preventDefault()
-            scrollToProgress(1)
-          }}
+        <button
+          type="button"
+          className="motion-toggle"
+          aria-pressed={motion}
+          onClick={() => setMotionOverride(!motion)}
         >
-          $HITCH
-        </a>
+          {motion ? 'Less motion' : 'More motion'}
+        </button>
       </nav>
     </header>
   )

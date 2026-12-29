@@ -11,13 +11,17 @@ export function RepoShowcase({ opacity }: { opacity: number }) {
     <section
       id="hitch"
       className="repo-showcase"
-      style={{ opacity, pointerEvents: opacity > 0.4 ? 'auto' : 'none' }}
+      style={{
+        opacity,
+        transform: `translateX(-50%) translateY(${(1 - opacity) * 28}px) scale(${0.96 + opacity * 0.04})`,
+        pointerEvents: opacity > 0.4 ? 'auto' : 'none',
+      }}
     >
       <div className="repo-strip">
         <div>
-          <p className="repo-badge">100% OPEN SOURCE</p>
+          <p className="repo-badge">OPEN SOURCE</p>
           <h2>kr8tiv-ai/hitchhikers-guide-to-web-design</h2>
-          <p className="repo-sub">Spec-Driven 3D & Scroll Builder</p>
+          <p className="repo-sub">Spec-Driven 3D and scroll builder</p>
           <ul>
             {HIGHLIGHTS.map((item) => (
               <li key={item}>{item}</li>

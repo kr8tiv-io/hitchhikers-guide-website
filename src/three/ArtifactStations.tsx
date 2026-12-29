@@ -13,34 +13,17 @@ type StationLayout = {
   reach?: number
 }
 
-function stationLayout(count: number, mobile: boolean): StationLayout[] {
+function stationLayout(mobile: boolean): StationLayout[] {
   if (mobile) {
-    const mobileFour: StationLayout[] = [
-      { position: [0, 1.2, 0.22], scale: 0.32, side: 'below', reach: 0.52 },
-      { position: [0.4, -0.52, 0.18], scale: 0.3, side: 'below', reach: 0.5 },
-      { position: [-0.4, -0.52, 0.2], scale: 0.27, side: 'below', reach: 0.5 },
-      { position: [0.58, 0.22, 0.14], scale: 0.22, side: 'below', reach: 0.4 },
+    return [
+      { position: [0.02, 0.08, 0.2], scale: 0.42, side: 'below', reach: 0.5 },
+      { position: [0.72, 0.62, 0.28], scale: 0.22, side: 'below', reach: 0.36 },
     ]
-    if (count <= 4) return mobileFour.slice(0, count)
-  } else {
-    const desktopFour: StationLayout[] = [
-      { position: [-1.38, 0.94, 0.28], scale: 0.48, side: 'right', reach: 0.92 },
-      { position: [1.36, 0.92, 0.22], scale: 0.54, side: 'left', reach: 1.12 },
-      { position: [-1.36, -0.66, 0.3], scale: 0.5, side: 'right', reach: 0.92 },
-      { position: [1.5, -0.56, 0.24], scale: 0.54, side: 'left', reach: 0.7 },
-    ]
-    if (count <= 4) return desktopFour.slice(0, count)
   }
-
-  return Array.from({ length: count }, (_, index) => {
-    const angle = -Math.PI * 0.72 + (index / Math.max(count - 1, 1)) * Math.PI * 1.44
-    const radius = mobile ? 0.92 : 1.62
-    return {
-      position: [Math.sin(angle) * radius, Math.cos(angle) * (mobile ? 0.95 : 0.88), 0.22] as [number, number, number],
-      scale: mobile ? 0.22 : 0.5,
-      side: (mobile ? 'below' : Math.sin(angle) < 0 ? 'right' : 'left') as StationLayout['side'],
-    }
-  })
+  return [
+    { position: [-1.18, 0.04, 0.16], scale: 0.62, side: 'below', reach: 0.54 },
+    { position: [1.16, 0.34, 0.22], scale: 0.36, side: 'below', reach: 0.42 },
+  ]
 }
 
 function ArtifactPreload() {
@@ -58,7 +41,7 @@ function ArtifactPreload() {
 }
 
 export function ArtifactStations({ mobile }: { mobile: boolean }) {
-  const layout = stationLayout(STATIONS.length, mobile)
+  const layout = stationLayout(mobile)
 
   return (
     <group>

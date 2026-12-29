@@ -7,7 +7,7 @@ import { experience } from '../state/experience'
 export function Starfield({ mobile }: { mobile: boolean }) {
   const points = useRef<Points>(null)
   const positions = useMemo(() => {
-    const count = mobile ? 700 : 1400
+    const count = mobile ? 900 : 2200
     const data = new Float32Array(count * 3)
     for (let i = 0; i < count; i += 1) {
       data[i * 3] = (Math.random() - 0.5) * 28
@@ -35,7 +35,7 @@ export function Starfield({ mobile }: { mobile: boolean }) {
       </bufferGeometry>
       <pointsMaterial
         color="#dbeafe"
-        size={mobile ? 0.025 : 0.03}
+        size={mobile ? 0.028 : 0.034}
         sizeAttenuation
         transparent
         opacity={0}
