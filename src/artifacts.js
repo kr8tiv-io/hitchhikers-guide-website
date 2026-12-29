@@ -4,8 +4,10 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ARTIFACTS, assetUrl, clamp, containedFilmRect, isPortraitFilm, lightingMode, rangeOpacity } from './film.js';
 
-const RENDER_SIZE = 256;
+const RENDER_SIZE = 384;
 const PANEL_SIZE = 360;
+const ACCENT_SCALE = 1.65;
+const MOBILE_ACCENT_SCALE = 1.5;
 
 function fitObject(root, target = 1.28) {
   root.updateMatrixWorld(true);
@@ -156,12 +158,12 @@ export class ArtifactLayer {
       button.type = 'button';
       button.className = 'accent';
       button.dataset.id = artifact.id;
-      button.setAttribute('aria-label', `${artifact.label}. ${artifact.phase}`);
+      button.setAttribute('aria-label', `${artifact.label}. ${artifact.opens}. ${artifact.phase}`);
       button.setAttribute('aria-expanded', 'false');
       button.setAttribute('aria-controls', 'feature-panel');
-      const canvasW = artifact.wide ? 320 : RENDER_SIZE;
-      const canvasH = artifact.wide ? 208 : RENDER_SIZE;
-      button.innerHTML = `<canvas width="${canvasW}" height="${canvasH}" aria-hidden="true"></canvas><span class="accent-label">${artifact.label}</span>`;
+      const canvasW = artifact.wide ? 512 : RENDER_SIZE;
+      const canvasH = artifact.wide ? 332 : RENDER_SIZE;
+      button.innerHTML = `<canvas width="${canvasW}" height="${canvasH}" aria-hidden="true"></canvas><span class="accent-label"><span class="accent-name">${artifact.label}</span><span class="accent-desc">${artifact.opens}</span></span>`;
       button.addEventListener('click', () => this.activate(artifact.id));
       this.host.appendChild(button);
       const canvas = button.querySelector('canvas');
@@ -410,9 +412,13 @@ export class ArtifactLayer {
       item.button.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
       const ship = item.artifact.id === 'heart-of-gold';
       const ring = item.artifact.id === 'orbital-ring';
-      let width = mobile ? (ship ? 118 : ring ? 76 : 68) : ship ? 210 : ring ? 148 : 122;
-      let height = mobile ? (ship ? 78 : ring ? 76 : 68) : ship ? 132 : ring ? 148 : 122;
+      const baseW = mobile ? (ship ? 118 : ring ? 76 : 68) : ship ? 210 : ring ? 148 : 122;
+      const baseH = mobile ? (ship ? 78 : ring ? 76 : 68) : ship ? 132 : ring ? 148 : 122;
+      const accentScale = mobile ? MOBILE_ACCENT_SCALE : ACCENT_SCALE;
+      let width = baseW * accentScale;
+      let height = baseH * accentScale;
       item.button.classList.remove('is-short');
+      item.button.classList.remove('label-beside');
       if (win) {
         let leftPct = win.x;
         let topPct = win.y;
@@ -422,22 +428,42 @@ export class ArtifactLayer {
           topPct = ((box.top + (win.y / 100) * box.height) / window.innerHeight) * 100;
         } else if (time < 1.7) {
           const actions = document.querySelector('#hero-copy .hero-actions');
-          const floor = actions ? actions.getBoundingClientRect().bottom + 16 : 0;
-          const room = window.innerHeight - floor - 14;
-          if (room < height + 16) {
-            const next = Math.max(64, Math.min(height, room - 8));
-            width = next;
+          const floor = actions ? actions.getBoundingClientRect().bottom + 12 : 0;
+          const labelH = 42;
+          const room = window.innerHeight - floor - 10;
+          const minH = baseH * 1.5;
+          if (height + 8 + labelH > room) {
+            const next = Math.max(minH, Math.min(height, room - 8 - labelH));
+            const ratio = width / height;
             height = next;
+            width = next * ratio;
             item.button.classList.add('is-short');
           }
           const half = height / 2;
           const minCenter = floor + half;
-          const maxCenter = window.innerHeight - half - 10;
+          const maxCenter = window.innerHeight - half - labelH - 8;
           let center = (win.y / 100) * window.innerHeight;
           if (minCenter <= maxCenter) center = Math.min(maxCenter, Math.max(center, minCenter));
-          else center = maxCenter;
+          else center = Math.max(half + 8, maxCenter);
           topPct = (center / window.innerHeight) * 100;
         }
+        const halfW = width / 2;
+        const halfH = height / 2;
+        const beside = mobile && time < 1.7 && item.artifact.id === 'babel-fish';
+        item.button.classList.toggle('label-beside', beside);
+        const labelH = mobile ? 40 : item.button.classList.contains('is-short') ? 38 : 50;
+        const labelHalf = Math.max(halfW, mobile ? 68 : 78);
+        const minLeft = beside
+          ? ((halfW + 78) / window.innerWidth) * 100
+          : ((labelHalf + 6) / window.innerWidth) * 100;
+        const maxLeft = beside
+          ? ((window.innerWidth - halfW - 6) / window.innerWidth) * 100
+          : 100 - ((labelHalf + 6) / window.innerWidth) * 100;
+        const minTop = ((halfH + 8) / window.innerHeight) * 100;
+        const maxTop = ((window.innerHeight - halfH - (beside ? 8 : labelH + 8)) / window.innerHeight) * 100;
+        leftPct = Math.min(maxLeft, Math.max(minLeft, leftPct));
+        if (minTop <= maxTop) topPct = Math.min(maxTop, Math.max(minTop, topPct));
+        else topPct = minTop;
         item.button.style.left = `${leftPct}%`;
         item.button.style.top = `${topPct}%`;
       }

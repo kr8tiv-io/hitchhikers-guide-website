@@ -192,13 +192,14 @@ async function bootFilm() {
   onScroll();
   if (new URLSearchParams(location.search).has('capture')) {
     document.body.classList.add('is-capture');
+    film.idleHold = true;
     window.__capture = {
       async show(nextTime, captureTime) {
         artifacts.captureTime = captureTime;
         if (nextTime <= 0.001) {
           window.scrollTo(0, 0);
           film.setIdle(true);
-          await film.seekIdle(captureTime % FILM.idleDuration);
+          await film.seekIdle(film.idleTimeFor(captureTime));
           progress = 0;
           time = 0;
         } else {

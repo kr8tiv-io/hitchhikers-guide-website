@@ -44,12 +44,19 @@ export class FilmStage {
     this.targetTime = 0;
     this.drawnTime = -1;
     this.showingIdle = true;
+    this.idleClock = 0;
+    this.idleDir = 1;
+    this.idleTarget = 0;
+    this.idleSeeking = false;
+    this.idleStamp = 0;
+    this.idleHold = false;
     this.objectUrls = [];
     this.story.muted = true;
     this.idle.muted = true;
     this.story.playsInline = true;
     this.idle.playsInline = true;
     this.story.addEventListener('seeked', () => this.onSeeked());
+    this.idle.addEventListener('seeked', () => this.onIdleSeeked());
     if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
       const onFrame = () => {
         if (!this.showingIdle) this.drawStory();
@@ -77,10 +84,11 @@ export class FilmStage {
       this.canvas.height = this.story.videoHeight || plates.height;
       this.resizeBackdrop();
       this.story.currentTime = 0;
-      await this.idle.play().catch(() => {});
+      this.idle.loop = false;
+      this.idle.pause();
       this.ready = true;
       this.stage.classList.add('show-idle');
-      this.drawBackdrop(this.idle);
+      await this.seekIdle(0);
       this.watchIdle();
       window.addEventListener('resize', () => {
         this.resizeBackdrop();
@@ -93,13 +101,29 @@ export class FilmStage {
     }
   }
 
+  calmEnd() {
+    return this.plates().idleCalmEnd || 0.33;
+  }
+
+  idleTimeFor(captureTime) {
+    const end = this.calmEnd();
+    const cycle = end * 2;
+    if (cycle <= 0) return 0;
+    const wrapped = ((captureTime % cycle) + cycle) % cycle;
+    const phase = wrapped / cycle;
+    return end * (0.5 - 0.5 * Math.cos(phase * Math.PI * 2));
+  }
+
   setIdle(on) {
+    const entering = on && !this.showingIdle;
     this.showingIdle = on;
     this.stage.classList.toggle('show-idle', on);
-    if (on) {
-      this.idle.play().catch(() => {});
-    } else {
-      this.idle.pause();
+    this.idle.pause();
+    if (entering) {
+      this.idleClock = 0;
+      this.idleDir = 1;
+      this.idleStamp = 0;
+      this.queueIdleSeek(0);
     }
   }
 
@@ -185,11 +209,51 @@ export class FilmStage {
   }
 
   watchIdle() {
-    const tick = () => {
+    const tick = (now) => {
       this.idleRaf = requestAnimationFrame(tick);
-      if (this.showingIdle && this.ready) this.drawBackdrop(this.idle);
+      if (!this.showingIdle || !this.ready || this.idleHold) {
+        this.idleStamp = now;
+        return;
+      }
+      const previous = this.idleStamp || now;
+      this.idleStamp = now;
+      const dt = Math.min(0.05, Math.max(0, (now - previous) / 1000));
+      this.advanceIdle(dt);
     };
     this.idleRaf = requestAnimationFrame(tick);
+  }
+
+  advanceIdle(dt) {
+    const end = this.calmEnd();
+    const cycle = Math.max(end * 2, 1 / FILM.fps);
+    this.idleClock = (this.idleClock + dt) % cycle;
+    this.queueIdleSeek(this.idleTimeFor(this.idleClock));
+  }
+
+  queueIdleSeek(time) {
+    const end = this.calmEnd();
+    this.idleTarget = clamp(time, 0, end);
+    this.pumpIdle();
+  }
+
+  pumpIdle() {
+    if (!this.ready || this.idleSeeking) return;
+    if (Math.abs(this.idle.currentTime - this.idleTarget) < 0.5 / FILM.fps) {
+      this.drawIdle();
+      return;
+    }
+    this.idleSeeking = true;
+    try {
+      this.idle.currentTime = this.idleTarget;
+    } catch {
+      this.idleSeeking = false;
+    }
+  }
+
+  onIdleSeeked() {
+    this.idleSeeking = false;
+    if (this.showingIdle) this.drawIdle();
+    if (Math.abs(this.idle.currentTime - this.idleTarget) >= 0.5 / FILM.fps) this.pumpIdle();
   }
 
   currentTime() {
@@ -197,9 +261,9 @@ export class FilmStage {
   }
 
   async seekIdle(time) {
-    const duration = this.idle.duration || FILM.idleDuration;
-    const next = clamp(time, 0, Math.max(0, duration - 1 / FILM.fps));
+    const next = clamp(time, 0, this.calmEnd());
     this.idle.pause();
+    this.idleTarget = next;
     if (Math.abs(this.idle.currentTime - next) >= 0.5 / FILM.fps) {
       const seeked = waitEvent(this.idle, 'seeked');
       this.idle.currentTime = next;

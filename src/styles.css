@@ -114,15 +114,12 @@ a { color: inherit; }
 }
 .stage.has-backdrop .backdrop { opacity: 1; }
 .poster { z-index: 1; }
-.idle { z-index: 2; }
+.idle { z-index: 2; opacity: 0; }
 .story { z-index: 0; opacity: 0; }
 .canvas { z-index: 3; opacity: 0; }
 .stage.has-frame .canvas { opacity: 1; }
-.stage.show-idle .idle { opacity: 1; }
-.stage.show-idle .canvas { opacity: 0; }
+.stage.show-idle .idle { opacity: 0; }
 .stage:not(.show-idle) .idle { opacity: 0; }
-body.is-capture .stage.show-idle.has-frame .idle { opacity: 0; }
-body.is-capture .stage.show-idle.has-frame .canvas { opacity: 1; }
 body.is-capture *,
 body.is-capture *::before,
 body.is-capture *::after {
@@ -348,22 +345,55 @@ h1 span { display: block; }
 .accent-label {
   position: absolute;
   left: 50%;
-  top: calc(100% - 6px);
+  top: calc(100% + 8px);
   transform: translateX(-50%);
-  white-space: nowrap;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: max-content;
+  padding: 7px 12px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.72);
-  padding: 2px 7px;
-  border-radius: 999px;
+  text-align: center;
+  pointer-events: none;
 }
-.accent.is-short .accent-label { display: none; }
+.accent-name {
+  font-family: "Inter Display", Inter, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.accent-desc {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.accent.is-short .accent-label {
+  padding: 5px 9px 6px;
+  gap: 2px;
+}
+.accent.is-short .accent-name { font-size: 12px; }
+.accent.is-short .accent-desc { font-size: 10px; }
 .stage.is-space .accent-label {
+  background: rgba(5, 10, 20, 0.72);
+  box-shadow: 0 10px 24px rgba(2, 8, 20, 0.28);
   color: var(--off);
-  background: rgba(5, 10, 20, 0.55);
 }
+.stage.is-space .accent-desc { color: #dbe7f5; }
+.stage.is-bright .accent-label {
+  background: rgba(5, 10, 20, 0.78);
+  color: var(--off);
+}
+.stage.is-bright .accent-desc { color: #e2e8f0; }
 
 .after {
   background: #07101c;
@@ -622,8 +652,21 @@ body.is-still .nav { color: var(--ink); }
     top: auto;
     bottom: 4.5%;
   }
-  .accent { width: 64px; height: 64px; }
-  .accent-label { display: none; }
+  .accent { width: 102px; height: 102px; }
+  .accent-label {
+    top: calc(100% + 6px);
+    padding: 5px 8px 6px;
+    border-radius: 12px;
+    gap: 2px;
+  }
+  .accent-name { font-size: 11px; }
+  .accent-desc { font-size: 9px; letter-spacing: 0.06em; }
+  .accent.label-beside .accent-label {
+    left: auto;
+    right: calc(100% + 6px);
+    top: 50%;
+    transform: translateY(-50%);
+  }
   .feature-card,
   .feature-card.is-compact {
     grid-template-columns: 84px 1fr;

@@ -20,6 +20,7 @@ export const FILM = {
       endPoster: 'film/desktop/story-end-poster-desktop.jpg',
       width: 1920,
       height: 1080,
+      idleCalmEnd: 0.417,
     },
     mobile: {
       idle: 'film/mobile/hero-idle-web-mobile.mp4',
@@ -28,6 +29,7 @@ export const FILM = {
       endPoster: 'film/mobile/story-end-poster-mobile.jpg',
       width: 640,
       height: 960,
+      idleCalmEnd: 0.25,
     },
   },
   pinVh: {
@@ -84,6 +86,7 @@ export const ARTIFACTS = [
     id: 'dont-panic',
     file: 'film/models/hitchhiker-dont-panic-emblem.glb',
     label: "Don't Panic",
+    opens: 'The interview',
     phase: "Don't Panic: the interview",
     reaction: 'glow',
     summary:
@@ -97,14 +100,15 @@ export const ARTIFACTS = [
     panelPose: { x: 0.06, y: 0.16, z: 0 },
     panelFit: 1.42,
     windows: {
-      desktop: [{ start: 0.0, end: 1.55, x: 10, y: 86 }],
-      mobile: [{ start: 0.0, end: 1.48, x: 12, y: 38 }],
+      desktop: [{ start: 0.0, end: 1.55, x: 8.5, y: 80 }],
+      mobile: [{ start: 0.0, end: 1.48, x: 13, y: 28 }],
     },
   },
   {
     id: 'babel-fish',
     file: 'film/models/hitchhiker-babel-fish.glb',
     label: 'Babel Fish',
+    opens: 'The brand',
     phase: 'Babel Fish: the brand',
     reaction: 'dart',
     summary:
@@ -119,12 +123,12 @@ export const ARTIFACTS = [
     panelFit: 1.64,
     windows: {
       desktop: [
-        { start: 0.0, end: 1.55, x: 21.5, y: 86 },
-        { start: 6.25, end: 9.15, x: 90, y: 38 },
+        { start: 0.0, end: 1.55, x: 22, y: 80 },
+        { start: 6.25, end: 9.15, x: 91, y: 36 },
       ],
       mobile: [
-        { start: 0.0, end: 1.48, x: 88, y: 28 },
-        { start: 6.3, end: 9.05, x: 84, y: 12.4 },
+        { start: 0.0, end: 1.48, x: 86, y: 1 },
+        { start: 6.3, end: 9.05, x: 82, y: 14 },
       ],
     },
   },
@@ -132,6 +136,7 @@ export const ARTIFACTS = [
     id: 'drive',
     file: 'film/models/hitchhiker-improbability-drive.glb',
     label: 'Improbability Drive',
+    opens: 'The build',
     phase: 'Improbability Drive: the build',
     reaction: 'spin',
     summary:
@@ -146,12 +151,12 @@ export const ARTIFACTS = [
     panelFit: 1.46,
     windows: {
       desktop: [
-        { start: 0.0, end: 1.55, x: 33, y: 86 },
-        { start: 6.2, end: 9.2, x: 10, y: 46 },
+        { start: 0.0, end: 1.55, x: 36, y: 80 },
+        { start: 6.2, end: 9.2, x: 9, y: 48 },
       ],
       mobile: [
-        { start: 0.0, end: 1.48, x: 12, y: 24 },
-        { start: 6.25, end: 9.05, x: 16, y: 12.4 },
+        { start: 0.0, end: 1.48, x: 15, y: 1 },
+        { start: 6.25, end: 9.05, x: 18, y: 14 },
       ],
     },
   },
@@ -159,6 +164,7 @@ export const ARTIFACTS = [
     id: 'beacon',
     file: 'film/models/hitchhiker-sub-etha-beacon.glb',
     label: 'Sub-Etha',
+    opens: 'The desk',
     phase: 'Desk walkthrough',
     reaction: 'ping',
     summary:
@@ -172,14 +178,15 @@ export const ARTIFACTS = [
     panelPose: { x: 0.06, y: 0.22, z: 0 },
     panelFit: 1.48,
     windows: {
-      desktop: [{ start: 9.85, end: 12.15, x: 90, y: 26 }],
-      mobile: [{ start: 9.9, end: 12.05, x: 84, y: 91.5 }],
+      desktop: [{ start: 9.85, end: 12.15, x: 91, y: 24 }],
+      mobile: [{ start: 9.9, end: 12.05, x: 82, y: 78 }],
     },
   },
   {
     id: 'heart-of-gold',
     file: 'film/models/hitchhiker-heart-of-gold.glb',
     label: 'Heart of Gold',
+    opens: 'The launch',
     phase: 'So Long and Thanks for All the Fish: the launch',
     reaction: 'warp',
     summary:
@@ -194,14 +201,15 @@ export const ARTIFACTS = [
     panelFit: 1.92,
     wide: true,
     windows: {
-      desktop: [{ start: 19.82, end: 24.4, x: 12, y: 34 }],
-      mobile: [{ start: 19.82, end: 23.6, x: 20, y: 91.5 }],
+      desktop: [{ start: 19.82, end: 24.4, x: 12, y: 36 }],
+      mobile: [{ start: 19.82, end: 23.6, x: 28, y: 78 }],
     },
   },
   {
     id: 'orbital-ring',
     file: 'film/models/hitchhiker-orbital-ring.glb',
     label: 'Orbital ring',
+    opens: 'The plan',
     phase: 'Deep Thought: the plan',
     reaction: 'spin',
     fit: 1.56,
@@ -216,8 +224,8 @@ export const ARTIFACTS = [
     panelFit: 1.18,
     panel: 'globe-ring',
     windows: {
-      desktop: [{ start: 10.05, end: 12.1, x: 11, y: 70 }],
-      mobile: [{ start: 10.1, end: 12.0, x: 16, y: 91.5 }],
+      desktop: [{ start: 10.05, end: 12.1, x: 10, y: 72 }],
+      mobile: [{ start: 10.1, end: 12.0, x: 20, y: 78 }],
     },
   },
 ];
