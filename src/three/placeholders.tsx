@@ -47,6 +47,29 @@ export function ImprobabilityDrive({ glow }: { glow: number }) {
   )
 }
 
+export function BabelFishCapsule({ glow }: { glow: number }) {
+  return (
+    <group>
+      <mesh>
+        <capsuleGeometry args={[0.16, 0.62, 8, 20]} />
+        <meshStandardMaterial
+          color="#f8fafc"
+          metalness={0.18}
+          roughness={0.22}
+          transparent
+          opacity={0.72}
+          emissive="#67e8f9"
+          emissiveIntensity={0.08 + glow * 0.28}
+        />
+      </mesh>
+      <mesh position={[0, 0.02, 0]}>
+        <sphereGeometry args={[0.07, 16, 16]} />
+        <meshStandardMaterial color="#facc15" metalness={0.2} roughness={0.4} emissive="#f59e0b" emissiveIntensity={0.2 + glow * 0.4} />
+      </mesh>
+    </group>
+  )
+}
+
 export function DeepThoughtMonolith({ glow }: { glow: number }) {
   return (
     <group rotation={[0.04, -0.22, 0]}>

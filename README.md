@@ -2,9 +2,16 @@
 
 Interactive 3D and scroll-video showcase for [The Hitchhiker's Guide to Web Design](https://github.com/kr8tiv-ai/hitchhikers-guide-to-web-design).
 
-The page is one continuous WebGL scene. Scroll carries a single globe from the Hitchhiker droid's open hands, through an obsidian descent flanked by three interactive artifact stations, into a wormhole warp, then an orbital-ring cradle above the open-source repo strip.
+The page is one continuous WebGL scene. Scroll carries a single globe from the Hitchhiker droid's open hands, through an obsidian descent flanked by interactive artifact stations, into a wormhole warp, then an orbital-ring cradle above the open-source repo strip.
 
-Station 1 loads `hitchhiker-guide-slate.glb`. Stations 2 and 3 accept optional `.glb` URLs in `src/lib/stations.ts` and render metallic cyan procedural sculptures until those files are dropped in.
+Scene 2 stations load compressed `.glb` files and keep a procedural fallback if a slot has no URL yet:
+
+- Station 1: `hitchhiker-guide-slate.glb`
+- Station 2: `hitchhiker-improbability-drive.glb`
+- Station 3: `hitchhiker-42-monolith.glb`
+- Station 4: `hitchhiker-babel-fish.glb`
+
+Upcoming slots for the Sub-Etha beacon, DON'T PANIC emblem, and Heart of Gold stay swappable in `src/lib/stations.ts`.
 
 ## Stack
 
@@ -21,10 +28,19 @@ Production models live in `public/models/`:
 - `hitchhiker-globe-web.glb`
 - `hitchhiker-orbital-ring.glb`
 - `hitchhiker-guide-slate.glb`
+- `hitchhiker-improbability-drive.glb`
+- `hitchhiker-42-monolith.glb`
+- `hitchhiker-babel-fish.glb`
 
 The wormhole plate lives at `public/video/v2-03-wormhole-warp.mp4` and is scrubbed to scroll during the Scene 2 to Scene 3 transition.
 
-To swap a custom Tripo model into Station 2 or 3, place the file in `public/models/` and set the matching `url` on that station.
+Artifact stations lazy-load after the hero. To swap a custom Tripo model into a slot, compress it for the web and set the matching `url` in `src/lib/stations.ts`.
+
+```bash
+npm run compress:artifacts -- artifacts/raw public/models 2048
+```
+
+The compressor writes Meshopt geometry and WebP textures sized to 1-2K so each artifact stays near or under 3 MB.
 
 ## Develop
 

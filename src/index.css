@@ -237,6 +237,15 @@ body {
   text-align: right;
 }
 
+.artifact-callout.right,
+.artifact-callout.above {
+  text-align: left;
+}
+
+.artifact-callout.above {
+  text-align: center;
+}
+
 .artifact-callout.below {
   text-align: center;
   min-width: 12rem;
@@ -440,7 +449,7 @@ body {
 
   .artifact-callout {
     min-width: 0;
-    max-width: 8.6rem;
+    max-width: 7.4rem;
     white-space: normal;
   }
 

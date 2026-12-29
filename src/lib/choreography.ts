@@ -1,4 +1,5 @@
 import { clamp, lerp, range, smoothstep } from './math'
+import { STATIONS } from './stations'
 
 export type SceneId = 1 | 2 | 3 | 4
 
@@ -7,7 +8,7 @@ export type Choreography = {
   scene: SceneId
   darkness: number
   heroOpacity: number
-  stationOpacity: [number, number, number]
+  stationOpacity: number[]
   wormhole: number
   finale: number
   droidOpacity: number
@@ -38,11 +39,10 @@ export function sampleChoreography(progress: number, mobile: boolean): Choreogra
   const darkness = smoothstep(0.18, 0.34, p)
   const heroOpacity = 1 - smoothstep(0.16, 0.26, p)
   const stationOut = 1 - smoothstep(0.56, 0.64, p)
-  const stationOpacity: [number, number, number] = [
-    smoothstep(0.28, 0.34, p) * stationOut,
-    smoothstep(0.32, 0.38, p) * stationOut,
-    smoothstep(0.35, 0.4, p) * stationOut,
-  ]
+  const stationOpacity = STATIONS.map((_, index) => {
+    const start = 0.28 + index * 0.025
+    return smoothstep(start, start + 0.06, p) * stationOut
+  })
   const wormhole = smoothstep(0.56, 0.62, p) * (1 - smoothstep(0.74, 0.82, p))
   const finale = smoothstep(0.78, 0.88, p)
   const droidRelease = smoothstep(0.14, 0.28, p)
