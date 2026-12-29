@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Hitchhiker's Guide to Web Design</title>
+    <meta
+      name="description"
+      content="Describe your site. Approve the design. Build it with Grok."
+    />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="./fonts/syne-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./film/desktop/hero-poster-desktop.jpg" as="image" media="(min-width: 821px)" />
+    <link rel="preload" href="./film/mobile/hero-poster-mobile.jpg" as="image" media="(max-width: 820px)" />
+    <link rel="preload" href="./film/desktop/frames/000.webp" as="image" media="(min-width: 821px)" />
+    <link rel="preload" href="./film/mobile/frames/000.webp" as="image" media="(max-width: 820px)" />
+    <style>
+      @font-face {
+        font-family: Syne;
+        src: url("./fonts/syne-latin-600-normal.woff2") format("woff2");
+        font-weight: 600;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Syne;
+        src: url("./fonts/syne-latin-700-normal.woff2") format("woff2");
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Syne;
+        src: url("./fonts/syne-latin-800-normal.woff2") format("woff2");
+        font-weight: 800;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Manrope;
+        src: url("./fonts/manrope-latin-400-normal.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Manrope;
+        src: url("./fonts/manrope-latin-500-normal.woff2") format("woff2");
+        font-weight: 500;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Manrope;
+        src: url("./fonts/manrope-latin-600-normal.woff2") format("woff2");
+        font-weight: 600;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Manrope;
+        src: url("./fonts/manrope-latin-700-normal.woff2") format("woff2");
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#phases">Skip to how it works</a>
+
+    <header class="nav" id="nav">
+      <a class="nav-brand" href="#top">
+        <span class="nav-brand-full">The Hitchhiker's Guide to Web Design</span>
+        <span class="nav-brand-short">The Guide</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#phases">How it works</a>
+        <a href="#offer">What you get</a>
+        <a href="#sample">Sample</a>
+        <a href="https://github.com/kr8tiv-ai/hitchhikers-guide-to-web-design">GitHub</a>
+        <button class="nav-sample" type="button" data-sample>Try the guided sample</button>
+      </nav>
+      <button class="nav-motion" type="button" id="motion-toggle" hidden>Less motion</button>
+    </header>
+
+    <main>
+      <section class="pin" id="top" aria-label="Film">
+        <div class="stage" id="stage">
+          <canvas class="film-layer backdrop" id="backdrop" aria-hidden="true"></canvas>
+          <img class="film-layer poster" id="poster" alt="" />
+          <canvas class="film-layer story" id="film-canvas" aria-hidden="true"></canvas>
+
+          <div class="scrim scrim-hero" id="scrim-hero"></div>
+          <div class="scrim scrim-caption" id="scrim-caption"></div>
+          <div class="scrim scrim-closing" id="scrim-closing"></div>
+          <div class="scrim scrim-nav" id="scrim-nav"></div>
+
+          <div class="hero-copy" id="hero-copy">
+            <h1>
+              <span>The Hitchhiker's</span>
+              <span>Guide to</span>
+              <span>Web Design</span>
+            </h1>
+            <p class="lead">Describe your site. Approve the design. Build it with Grok.</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" type="button" data-sample>Try the guided sample</button>
+              <a class="btn btn-ghost" href="#phases">See how it works</a>
+            </div>
+          </div>
+
+          <aside class="journey" id="journey" aria-live="polite">
+            <p class="journey-kicker" id="journey-kicker"></p>
+            <h2 id="journey-title"></h2>
+            <p id="journey-line"></p>
+          </aside>
+
+          <p class="caption" id="caption" aria-live="polite"></p>
+
+          <div class="accents" id="accents" aria-label="Guide features"></div>
+
+          <div class="closing" id="closing">
+            <h2>What would you build?</h2>
+            <p>Start with Mostly Towels, the guided sample project built into the Guide.</p>
+            <div class="closing-actions">
+              <button class="btn btn-primary" type="button" data-sample>Try the guided sample</button>
+              <a class="btn btn-ghost" href="#sample">Read the sample steps</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="still" id="still" hidden>
+        <div class="still-hero">
+          <img id="still-hero-img" alt="The Guide holds a globe in a bright studio." />
+          <div class="still-copy">
+            <h1>
+              <span>The Hitchhiker's</span>
+              <span>Guide to</span>
+              <span>Web Design</span>
+            </h1>
+            <p class="lead">Describe your site. Approve the design. Build it with Grok.</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" type="button" data-sample>Try the guided sample</button>
+              <a class="btn btn-ghost" href="#phases">See how it works</a>
+            </div>
+          </div>
+        </div>
+        <div class="still-end">
+          <img id="still-end-img" alt="The globe settles inside its orbital ring above a dark horizon." />
+          <div class="still-end-copy">
+            <h2>What would you build?</h2>
+            <p>Start with Mostly Towels, the guided sample project built into the Guide.</p>
+            <div class="closing-actions">
+              <button class="btn btn-primary" type="button" data-sample>Try the guided sample</button>
+              <a class="btn btn-ghost" href="#sample">Read the sample steps</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-phases" id="phases" tabindex="-1">
+        <div class="section-inner">
+          <p class="section-kicker">How it works</p>
+          <h2>Six phases. You approve each one.</h2>
+          <p class="section-lead">
+            Every site travels through six phases. Each phase ends with you approving something before the next one opens.
+          </p>
+          <ol class="phase-grid" id="phases-list"></ol>
+        </div>
+      </section>
+
+      <section class="section section-offer" id="offer">
+        <div class="section-inner">
+          <p class="section-kicker">What you get</p>
+          <h2>A local builder that waits for your yes.</h2>
+          <div class="offer-grid">
+            <article class="offer-card reveal">
+              <h3>Free</h3>
+              <p>The Guide is free to use. There is no paid tier and no hosted lock-in.</p>
+            </article>
+            <article class="offer-card reveal">
+              <h3>Open source</h3>
+              <p>The source is MIT licensed. You can read it, run it, and keep the project files.</p>
+            </article>
+            <article class="offer-card reveal">
+              <h3>Runs locally</h3>
+              <p>The desk opens on this computer. Your project stays in a folder you control.</p>
+            </article>
+            <article class="offer-card reveal">
+              <h3>You approve the design</h3>
+              <p>Sketches and the plan wait for your approval before any page is built.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-sample" id="sample">
+        <div class="section-inner">
+          <p class="section-kicker">Guided sample</p>
+          <h2>Walk Mostly Towels first.</h2>
+          <p class="section-lead">
+            The guided sample walks Describe, Imagine, Approve, Build, and Preview. The builder works with a Grok subscription and does not require an API key.
+          </p>
+          <ol class="sample-steps">
+            <li class="reveal">
+              <strong>Clone the repository</strong>
+              <span>Get the Guide from <a href="https://github.com/kr8tiv-ai/hitchhikers-guide-to-web-design">github.com/kr8tiv-ai/hitchhikers-guide-to-web-design</a>.</span>
+            </li>
+            <li class="reveal">
+              <strong>Start the desk</strong>
+              <span>Run <code>node scripts/start.mjs</code> inside the cloned folder. Node 22 or newer is required.</span>
+            </li>
+            <li class="reveal">
+              <strong>Choose the guided sample</strong>
+              <span>On the empty desk, choose Try the Guided Sample (Mostly Towels).</span>
+            </li>
+          </ol>
+          <div class="section-actions">
+            <button class="btn btn-primary" type="button" data-sample>Try the guided sample</button>
+            <a class="btn btn-ghost" href="https://github.com/kr8tiv-ai/hitchhikers-guide-to-web-design#try-it">Open the Try it notes</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-cta" id="start">
+        <div class="section-inner">
+          <p class="section-kicker">Start</p>
+          <h2>What would you build?</h2>
+          <p class="section-lead">Describe the site. Approve the design. Build it with Grok.</p>
+          <div class="section-actions">
+            <button class="btn btn-primary" type="button" data-sample>Try the guided sample</button>
+            <a class="btn btn-ghost light" href="https://github.com/kr8tiv-ai/hitchhikers-guide-to-web-design#quick-start">Read the quick start</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>The Hitchhiker's Guide to Web Design. MIT open source.</p>
+      <nav aria-label="Footer">
+        <a href="#phases">How it works</a>
+        <a href="#offer">What you get</a>
+        <a href="#sample">Sample</a>
+        <a href="https://github.com/kr8tiv-ai/hitchhikers-guide-to-web-design">GitHub</a>
+      </nav>
+      <p class="signature">DON'T PANIC.</p>
+    </footer>
+
+    <aside class="drawer" id="sample-drawer" hidden>
+      <div class="drawer-card" role="dialog" aria-modal="false" aria-labelledby="sample-title">
+        <button class="icon-close" type="button" data-close-sample aria-label="Close sample steps">Close</button>
+        <h2 id="sample-title">Try the guided sample</h2>
+        <p>The builder works with a Grok subscription and does not require an API key. Node 22 or newer is required.</p>
+        <ol>
+          <li>Clone the repository from <a href="https://github.com/kr8tiv-ai/hitchhikers-guide-to-web-design">github.com/kr8tiv-ai/hitchhikers-guide-to-web-design</a>.</li>
+          <li>Run <code>node scripts/start.mjs</code> inside the cloned folder.</li>
+          <li>Choose <strong>Try the Guided Sample (Mostly Towels)</strong>.</li>
+        </ol>
+        <a class="btn btn-primary" href="#sample" data-close-sample>Read the sample steps</a>
+      </div>
+    </aside>
+
+    <aside class="feature-panel" id="feature-panel" hidden>
+      <div class="feature-card" id="feature-card" role="dialog" aria-modal="false" aria-labelledby="feature-title">
+        <button class="icon-close" type="button" data-close-panel aria-label="Close feature panel">Close</button>
+        <canvas class="feature-model" id="feature-model" width="360" height="360" aria-hidden="true"></canvas>
+        <div class="feature-copy">
+          <p class="feature-kicker" id="feature-kicker"></p>
+          <h2 id="feature-title"></h2>
+          <p id="feature-summary"></p>
+          <p id="feature-detail"></p>
+          <a class="btn btn-primary" id="feature-link" href="#">Read the phase</a>
+        </div>
+      </div>
+    </aside>
+
+    <noscript>
+      <style>
+        .pin, .nav-motion { display: none !important; }
+        .still { display: block !important; }
+      </style>
+    </noscript>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
