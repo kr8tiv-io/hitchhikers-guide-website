@@ -3,7 +3,8 @@
  *
  * Replacement footage should keep these file names, the 27.00s duration,
  * 24 fps, and the same framing. Drop the new files into public/film/desktop
- * and public/film/mobile, then adjust the times below only if the cut changes.
+ * and public/film/mobile, regenerate the WebP frame sequences, then adjust
+ * the times below only if the cut changes.
  */
 
 export const FILM = {
@@ -12,10 +13,13 @@ export const FILM = {
   fps: 24,
   frameCount: 648,
   idleDuration: 5.041667,
+  pinVh: { desktop: 1200, mobile: 1100 },
+  scrub: 1,
   plates: {
     desktop: {
       idle: 'film/desktop/hero-idle-web-desktop.mp4',
       story: 'film/desktop/story-web-desktop.mp4',
+      frames: 'film/desktop/frames',
       poster: 'film/desktop/hero-poster-desktop.jpg',
       endPoster: 'film/desktop/story-end-poster-desktop.jpg',
       width: 1920,
@@ -25,6 +29,7 @@ export const FILM = {
     mobile: {
       idle: 'film/mobile/hero-idle-web-mobile.mp4',
       story: 'film/mobile/story-web-mobile.mp4',
+      frames: 'film/mobile/frames',
       poster: 'film/mobile/hero-poster-mobile.jpg',
       endPoster: 'film/mobile/story-end-poster-mobile.jpg',
       width: 640,
@@ -33,7 +38,7 @@ export const FILM = {
     },
   },
   beats: {
-    heroFade: { start: 3.4, end: 4.2 },
+    heroFade: { start: 2.6, end: 3.8 },
     dropClear: { start: 2.05, end: 5.35 },
     navTheme: { start: 5.15, end: 5.65 },
     nebula: { start: 5.4, end: 9.5 },
@@ -120,7 +125,7 @@ export const ARTIFACTS = [
     windows: {
       desktop: [
         { start: 0.0, end: 1.55, x: 22, y: 80 },
-        { start: 6.25, end: 9.15, x: 91, y: 36 },
+        { start: 6.25, end: 9.15, x: 86, y: 36 },
       ],
       mobile: [
         { start: 0.0, end: 1.48, x: 86, y: 1 },
@@ -174,7 +179,7 @@ export const ARTIFACTS = [
     panelPose: { x: 0.06, y: 0.22, z: 0 },
     panelFit: 1.48,
     windows: {
-      desktop: [{ start: 9.85, end: 12.15, x: 91, y: 24 }],
+      desktop: [{ start: 9.85, end: 12.15, x: 80, y: 24 }],
       mobile: [{ start: 9.9, end: 12.05, x: 82, y: 78 }],
     },
   },
@@ -220,9 +225,48 @@ export const ARTIFACTS = [
     panelFit: 1.18,
     panel: 'globe-ring',
     windows: {
-      desktop: [{ start: 10.05, end: 12.1, x: 10, y: 72 }],
+      desktop: [{ start: 10.05, end: 12.1, x: 88, y: 70 }],
       mobile: [{ start: 10.1, end: 12.0, x: 20, y: 78 }],
     },
+  },
+];
+
+export const JOURNEY = [
+  {
+    name: "Don't Panic: the interview",
+    line: 'The Guide interviews you, writes a Site Brief, and asks what it got wrong.',
+    start: 0.35,
+    end: 4.55,
+  },
+  {
+    name: 'Babel Fish: the brand',
+    line: 'Positioning, palette, type, imagery, and voice become a brand kit you approve.',
+    start: 6.25,
+    end: 9.15,
+  },
+  {
+    name: 'Deep Thought: the plan',
+    line: 'The PRD, motion spec, and prompt package wait for your approval.',
+    start: 9.85,
+    end: 12.2,
+  },
+  {
+    name: 'Improbability Drive: the build',
+    line: 'Each prompt is one job and one commit. The build has to match the approved sketches.',
+    start: 12.35,
+    end: 15.25,
+  },
+  {
+    name: 'Mostly Harmless: the review',
+    line: 'Quality gates, an anti-slop audit, and a jury score the built site.',
+    start: 19.7,
+    end: 22.15,
+  },
+  {
+    name: 'So Long and Thanks for All the Fish: the launch',
+    line: 'Preview on this computer, then publish only after you name the host and say yes.',
+    start: 22.3,
+    end: 24.85,
   },
 ];
 
@@ -262,6 +306,20 @@ export const PHASES = [
 export function assetUrl(path) {
   const base = import.meta.env.BASE_URL || './';
   return `${base}${path}`.replace(/([^:]\/)\/+/g, '$1');
+}
+
+export function frameUrl(mode, index) {
+  const frames = FILM.plates[mode].frames;
+  return assetUrl(`${frames}/${String(index).padStart(3, '0')}.webp`);
+}
+
+export function filmTimeFromProgress(progress) {
+  return clamp(progress) * FILM.duration;
+}
+
+export function filmFrameFromProgress(progress) {
+  const last = FILM.frameCount - 1;
+  return Math.round(clamp(progress) * last);
 }
 
 export function clamp(value, min = 0, max = 1) {

@@ -178,6 +178,7 @@ export class ArtifactLayer {
         reactionStarted: 0,
         sway: index * 1.37,
         opacity: 0,
+        drawn: false,
       });
     });
   }
@@ -414,12 +415,14 @@ export class ArtifactLayer {
       const visible = opacity > 0.04;
       item.opacity = opacity;
       item.button.classList.toggle('is-on', visible);
+      item.button.classList.toggle('is-drawn', Boolean(item.drawn));
       item.button.style.opacity = String(opacity);
       item.button.style.pointerEvents = visible ? 'auto' : 'none';
       item.button.tabIndex = visible ? 0 : -1;
       item.button.setAttribute('aria-hidden', visible ? 'false' : 'true');
       const scale = 0.78 + opacity * 0.22;
-      item.button.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+      const rise = (1 - opacity) * 18;
+      item.button.style.transform = `translate(-50%, calc(-50% + ${rise.toFixed(1)}px)) scale(${scale.toFixed(3)})`;
       const ship = item.artifact.id === 'heart-of-gold';
       const ring = item.artifact.id === 'orbital-ring';
       const baseW = mobile ? (ship ? 118 : ring ? 76 : 68) : ship ? 210 : ring ? 148 : 122;
@@ -459,18 +462,13 @@ export class ArtifactLayer {
         }
         const halfW = width / 2;
         const halfH = height / 2;
-        const beside = mobile && time < 1.7 && item.artifact.id === 'babel-fish';
-        item.button.classList.toggle('label-beside', beside);
-        const labelH = mobile ? 40 : item.button.classList.contains('is-short') ? 38 : 50;
+        item.button.classList.remove('label-beside');
+        const labelH = mobile ? 36 : item.button.classList.contains('is-short') ? 34 : 42;
         const labelHalf = Math.max(halfW, mobile ? 68 : 78);
-        const minLeft = beside
-          ? ((halfW + 78) / window.innerWidth) * 100
-          : ((labelHalf + 6) / window.innerWidth) * 100;
-        const maxLeft = beside
-          ? ((window.innerWidth - halfW - 6) / window.innerWidth) * 100
-          : 100 - ((labelHalf + 6) / window.innerWidth) * 100;
+        const minLeft = ((labelHalf + 6) / window.innerWidth) * 100;
+        const maxLeft = 100 - ((labelHalf + 6) / window.innerWidth) * 100;
         const minTop = ((halfH + 8) / window.innerHeight) * 100;
-        const maxTop = ((window.innerHeight - halfH - (beside ? 8 : labelH + 8)) / window.innerHeight) * 100;
+        const maxTop = ((window.innerHeight - halfH - labelH - 8) / window.innerHeight) * 100;
         leftPct = Math.min(maxLeft, Math.max(minLeft, leftPct));
         if (minTop <= maxTop) topPct = Math.min(maxTop, Math.max(minTop, topPct));
         else topPct = minTop;
@@ -506,6 +504,7 @@ export class ArtifactLayer {
     camera.updateProjectionMatrix();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(this.renderer.domElement, 0, 0, canvas.width, canvas.height);
+    return true;
   }
 
   paintAccent(item) {
@@ -513,7 +512,11 @@ export class ArtifactLayer {
     if (item.artifact.id === 'heart-of-gold' && this.mode === 'bright-space') {
       this.renderer.toneMappingExposure = 0.78;
     }
-    this.paint(item.root, item.ctx, item.canvas, this.camera);
+    const painted = this.paint(item.root, item.ctx, item.canvas, this.camera);
+    if (painted) {
+      item.drawn = true;
+      item.button.classList.add('is-drawn');
+    }
     this.renderer.toneMappingExposure = previousExposure;
     if (item.artifact.id !== 'heart-of-gold' || this.mode !== 'bright-space') return;
     const { canvas, ctx } = item;
