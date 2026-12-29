@@ -1,19 +1,21 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import type { Group, Mesh } from 'three'
+import { experience } from '../state/experience'
 
 export function ImprobabilityDrive({ glow }: { glow: number }) {
   const rings = useRef<Group>(null)
   const core = useRef<Mesh>(null)
 
-  useFrame((_, delta) => {
+  useFrame(() => {
+    const p = experience.progress
     if (rings.current) {
       rings.current.children.forEach((child, index) => {
-        child.rotation.x += delta * (0.6 + index * 0.25)
-        child.rotation.y += delta * (0.45 + index * 0.18)
+        child.rotation.x = p * (0.6 + index * 0.25) * 8
+        child.rotation.y = p * (0.45 + index * 0.18) * 8
       })
     }
-    if (core.current) core.current.rotation.y += delta * 0.8
+    if (core.current) core.current.rotation.y = p * 6.4
   })
 
   return (

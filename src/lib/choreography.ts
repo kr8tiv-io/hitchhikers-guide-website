@@ -43,6 +43,12 @@ export type Choreography = {
   floorY: number
   holdWeight: number
   dropU: number
+  droidVisible: number
+  breath: number
+  ringSpin: number
+  starSpin: number
+  warpSpin: number
+  plateLocal: number
 }
 
 export function sceneFromProgress(progress: number): SceneId {
@@ -193,6 +199,12 @@ export function sampleChoreography(progress: number, mobile: boolean): Choreogra
   const starOpacity = darkness * (1 - wormhole) * (1 - finale * 0.12)
   const ringOpacity = finale
   const globeOpacity = 1 - wormhole
+  const droidVisible = 1 - smoothstep(0.38, 0.42, p)
+  const breath = Math.sin(p * Math.PI * 6) * 0.012
+  const ringSpin = p * Math.PI * 1.6 + finale * 0.55
+  const starSpin = p * 0.42
+  const warpSpin = p * 2.4
+  const plateLocal = range(p, 0, 0.48)
 
   return {
     progress: p,
@@ -234,5 +246,11 @@ export function sampleChoreography(progress: number, mobile: boolean): Choreogra
     floorY: stand.y,
     holdWeight,
     dropU,
+    droidVisible,
+    breath,
+    ringSpin,
+    starSpin,
+    warpSpin,
+    plateLocal,
   }
 }

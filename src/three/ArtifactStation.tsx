@@ -5,7 +5,6 @@ import {
   Box3,
   Color,
   Group,
-  MathUtils,
   Mesh,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
@@ -84,15 +83,10 @@ function GltfArtifact({
     return next
   }, [scene, fit, envMapIntensity, stationGlow])
 
-  useFrame((_, delta) => {
+  useFrame(() => {
     cloned.traverse((node) => {
       if (node instanceof Mesh && isLitMaterial(node.material)) {
-        node.material.envMapIntensity = MathUtils.damp(
-          node.material.envMapIntensity,
-          envMapIntensity + glow * 0.55,
-          8,
-          delta,
-        )
+        node.material.envMapIntensity = envMapIntensity + glow * 0.55
       }
     })
   })
@@ -150,8 +144,9 @@ export function ArtifactStation({
   })
   const [hovered, setHovered] = useState(false)
   const [armed, setArmed] = useState(() => experience.progress >= ARTIFACT_LAZY_PROGRESS)
+  const userAdjusted = useRef(false)
 
-  useFrame((state, delta) => {
+  useFrame(() => {
     if (!armed && experience.progress >= ARTIFACT_LAZY_PROGRESS) setArmed(true)
     if (!group.current) return
     const shot = sampleChoreography(experience.progress, mobile)
@@ -163,31 +158,22 @@ export function ArtifactStation({
       callout.current.style.transform = `translateY(${(1 - opacity) * 12}px)`
     }
 
-    if (!drag.current.active) {
-      const hoverSpin = hovered && !experience.reducedMotion ? 1.05 : 0
-      spin.current.vy = MathUtils.damp(spin.current.vy, hoverSpin, hovered ? 3.2 : 2.4, delta)
-      spin.current.vx = MathUtils.damp(spin.current.vx, 0, 2.4, delta)
-    }
-    spin.current.y += spin.current.vy * delta
-    spin.current.x += spin.current.vx * delta
-
+    if (opacity < 0.03) userAdjusted.current = false
+    const inspecting = drag.current.active || experience.inspecting || userAdjusted.current
     const follow = experience.pointerActive ? 1 : 0
-    const sway = experience.reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 0.7 + index) * 0.12
-    const settled = Math.abs(spin.current.vy) < 0.08 && Math.abs(spin.current.vx) < 0.08
-    if (!drag.current.active && !hovered && settled) {
-      spin.current.y = MathUtils.damp(spin.current.y, restY, 1.1, delta)
-      spin.current.x = MathUtils.damp(spin.current.x, 0.08, 1.1, delta)
-    }
     const tiltX = experience.pointer.y * (hovered ? -0.38 : -0.2) * follow
     const tiltY = experience.pointer.x * (hovered ? 0.48 : 0.28) * follow
-    group.current.rotation.x = MathUtils.damp(group.current.rotation.x, spin.current.x + tiltX, 7, delta)
-    group.current.rotation.y = MathUtils.damp(group.current.rotation.y, spin.current.y + sway + tiltY, 7, delta)
-
-    const targetScale = scale * (0.72 + opacity * 0.28) * (hovered ? 1.07 : 1)
-    const next = MathUtils.damp(group.current.scale.x || 0.001, targetScale, 7, delta)
-    group.current.scale.setScalar(next)
-    group.current.position.z = MathUtils.damp(group.current.position.z, -depth * 0.85, 6, delta)
-    group.current.position.y = Math.sin(state.clock.elapsedTime * 0.9 + position[0]) * 0.045
+    if (!inspecting) {
+      spin.current.x = 0.08
+      spin.current.y = restY + shot.progress * 0.28
+      spin.current.vx = 0
+      spin.current.vy = 0
+    }
+    group.current.rotation.x = spin.current.x + tiltX
+    group.current.rotation.y = spin.current.y + tiltY
+    group.current.scale.setScalar(scale * (0.72 + opacity * 0.28) * (hovered ? 1.07 : 1))
+    group.current.position.z = -depth * 0.85
+    group.current.position.y = 0
   })
 
   const clearDrag = () => {
@@ -208,6 +194,7 @@ export function ArtifactStation({
         drag.current.pointerId = -1
         experience.inspecting = false
         document.body.style.cursor = ''
+        userAdjusted.current = false
         if (station.id === 'drive') {
           spin.current.x = 0.08
           spin.current.y = restY
@@ -220,13 +207,16 @@ export function ArtifactStation({
       if ((shot.stationOpacity[index] ?? 0) < 0.45) return
       if (event.key === 'ArrowLeft') {
         event.preventDefault()
+        userAdjusted.current = true
         spin.current.y -= 0.18
-        spin.current.vy = -1.4
+        spin.current.vy = 0
       } else if (event.key === 'ArrowRight') {
         event.preventDefault()
+        userAdjusted.current = true
         spin.current.y += 0.18
-        spin.current.vy = 1.4
+        spin.current.vy = 0
       } else if (event.key === 'r' || event.key === 'R') {
+        userAdjusted.current = false
         spin.current.x = 0.08
         spin.current.y = restY
         spin.current.vx = 0
@@ -286,6 +276,7 @@ export function ArtifactStation({
         drag.current.axis = 'x'
         drag.current.pending = false
         drag.current.active = true
+        userAdjusted.current = true
         experience.inspecting = true
         capture(event)
         document.body.style.cursor = 'grabbing'

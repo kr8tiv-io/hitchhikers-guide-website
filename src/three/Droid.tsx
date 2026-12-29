@@ -2,7 +2,6 @@ import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import {
-  Box3,
   Euler,
   Group,
   MathUtils,
@@ -56,9 +55,6 @@ const rightTarget = new Vector3()
 const chest = new Vector3()
 const offset = new Quaternion()
 const euler = new Euler()
-const projected = new Vector3()
-const bounds = new Box3()
-
 function applyOffset(bone: BoneMap[string] | undefined, rest: Quaternion | undefined, x: number, y: number, z: number) {
   if (!bone || !rest) return
   euler.set(x, y, z)
@@ -73,7 +69,6 @@ function mixOffset(a: Offset, b: Offset, t: number): Offset {
 export function Droid({ mobile }: { mobile: boolean }) {
   const group = useRef<Group>(null)
   const look = useRef({ yaw: 0, pitch: 0 })
-  const retired = useRef(false)
   const { scene } = useGLTF(MODEL.droid)
   const cloned = useMemo(() => {
     const next = cloneSkinned(scene)
@@ -103,10 +98,9 @@ export function Droid({ mobile }: { mobile: boolean }) {
     rest.current = next
   }, [bones])
 
-  useFrame((state, delta) => {
+  useFrame(() => {
     const shot = sampleChoreography(experience.progress, mobile)
-    const t = state.clock.elapsedTime
-    const breath = Math.sin(t * 1.25) * 0.016
+    const breath = shot.breath
     const pose = rest.current
 
     applyOffset(bones.Spine1, pose.Spine1, breath * 0.35, 0, 0)
@@ -131,8 +125,8 @@ export function Droid({ mobile }: { mobile: boolean }) {
     const targetYaw = MathUtils.clamp(experience.pointer.x, -1, 1) * YAW_MAX * trackWeight
     const targetPitch =
       MathUtils.clamp(experience.pointer.y, -1, 1) * PITCH_MAX * trackWeight + glance + dropLook * 0.42
-    look.current.yaw = MathUtils.damp(look.current.yaw, targetYaw, 6.5, delta)
-    look.current.pitch = MathUtils.damp(look.current.pitch, targetPitch, 6.5, delta)
+    look.current.yaw = targetYaw
+    look.current.pitch = targetPitch
     applyOffset(bones.Neck, pose.Neck, look.current.pitch * 0.4, look.current.yaw * 0.35, 0)
     applyOffset(bones.Head, pose.Head, look.current.pitch * 0.75, look.current.yaw * 0.7, 0)
 
@@ -141,27 +135,7 @@ export function Droid({ mobile }: { mobile: boolean }) {
       group.current.position.set(stand.x, stand.y + shot.droidExit * 2.35, 0)
       group.current.rotation.y = stand.rotY
       group.current.scale.setScalar(stand.scale)
-
-      if (shot.progress < 0.2) retired.current = false
-
-      bounds.setFromObject(group.current)
-      let minY = Infinity
-      const corners = [
-        [bounds.min.x, bounds.min.y, bounds.min.z],
-        [bounds.max.x, bounds.max.y, bounds.max.z],
-        [bounds.min.x, bounds.max.y, bounds.min.z],
-        [bounds.max.x, bounds.min.y, bounds.max.z],
-        [bounds.min.x, bounds.min.y, bounds.max.z],
-        [bounds.max.x, bounds.max.y, bounds.min.z],
-      ] as const
-      for (const [cx, cy, cz] of corners) {
-        projected.set(cx, cy, cz).project(state.camera)
-        minY = Math.min(minY, projected.y)
-      }
-      if (shot.progress >= 0.44) retired.current = true
-      else if (shot.progress > 0.34 && minY > 1.02) retired.current = true
-      else if (shot.progress < 0.38 && minY < 0.88) retired.current = false
-      group.current.visible = !retired.current
+      group.current.visible = shot.droidVisible > 0.02
     }
 
     cloned.updateWorldMatrix(true, true)

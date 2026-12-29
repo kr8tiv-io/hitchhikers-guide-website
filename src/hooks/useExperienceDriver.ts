@@ -69,11 +69,12 @@ export function useExperienceDriver(enabled: boolean) {
       trigger: '.scroll-track',
       start: 'top top',
       end: 'bottom bottom',
-      scrub: 0.28,
+      scrub: true,
       onUpdate: (self) => {
         setProgress(self.progress)
       },
     })
+    setProgress(trigger.progress)
 
     let lastHero = true
     let lastDark = false

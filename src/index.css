@@ -142,7 +142,6 @@ body {
   inset: 0;
   background: radial-gradient(ellipse at 82% 16%, rgba(103, 232, 249, 0.08), transparent 34%);
   mix-blend-mode: screen;
-  animation: cyan-drift 12s ease-in-out infinite;
 }
 
 .hero-feather {
@@ -153,18 +152,6 @@ body {
   height: 28%;
   background: linear-gradient(to bottom, transparent, rgba(244, 247, 250, 0.18) 46%, rgba(5, 7, 12, 0));
   pointer-events: none;
-}
-
-@keyframes cyan-drift {
-  0%,
-  100% {
-    transform: translate3d(-2%, 0, 0);
-    opacity: 0.7;
-  }
-  50% {
-    transform: translate3d(3%, 1%, 0);
-    opacity: 1;
-  }
 }
 
 .stage-canvas {
@@ -601,8 +588,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wormhole-fallback,
-  .hero-cyan {
+  .wormhole-fallback {
     animation: none;
   }
 }

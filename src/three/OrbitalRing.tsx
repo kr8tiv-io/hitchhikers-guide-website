@@ -32,7 +32,7 @@ export function OrbitalRing({ mobile }: { mobile: boolean }) {
     return next
   }, [scene])
 
-  useFrame((state) => {
+  useFrame(() => {
     const shot = sampleChoreography(experience.progress, mobile)
     if (!group.current) return
     group.current.visible = shot.ringOpacity > 0.02
@@ -41,7 +41,7 @@ export function OrbitalRing({ mobile }: { mobile: boolean }) {
     group.current.rotation.x = 0.22 + experience.pointer.y * 0.03
     group.current.rotation.y = experience.pointer.x * 0.04
     group.current.rotation.z = -0.08
-    if (spinner.current) spinner.current.rotation.y = state.clock.elapsedTime * 0.18
+    if (spinner.current) spinner.current.rotation.y = shot.ringSpin
 
     cloned.traverse((node) => {
       if (node instanceof Mesh && node.material instanceof MeshStandardMaterial) {
