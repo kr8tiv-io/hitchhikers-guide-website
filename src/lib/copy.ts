@@ -7,7 +7,7 @@ export const PRIMARY_CTA = 'Try the guided sample'
 export const SECONDARY_CTA = 'See how it works'
 export const CLOSING_LINE = 'What would you build?'
 export const CLOSING_SUPPORT = "Start with Mostly Towels, the Guide's free sample project."
-export const PANIC_SIGNATURE = "Don't Panic"
+export const PANIC_SIGNATURE = "Don't Panic,"
 
 export const TRY_IT_URL = `${REPO_URL}#try-it`
 export const DOCS_URL = `${REPO_URL}#quick-start`

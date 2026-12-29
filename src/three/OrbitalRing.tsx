@@ -37,10 +37,10 @@ export function OrbitalRing({ mobile }: { mobile: boolean }) {
     if (!group.current) return
     group.current.visible = shot.ringOpacity > 0.02
     group.current.position.set(shot.globeX, shot.globeY, shot.globeZ)
-    group.current.scale.setScalar((mobile ? 1.48 : 2.12) * shot.ringScale)
-    group.current.rotation.x = 0.38 + experience.pointer.y * 0.03
+    group.current.scale.setScalar((mobile ? 1.62 : 2.28) * shot.ringScale)
+    group.current.rotation.x = 0.22 + experience.pointer.y * 0.03
     group.current.rotation.y = experience.pointer.x * 0.04
-    group.current.rotation.z = -0.12
+    group.current.rotation.z = -0.08
     if (spinner.current) spinner.current.rotation.y = state.clock.elapsedTime * 0.18
 
     cloned.traverse((node) => {

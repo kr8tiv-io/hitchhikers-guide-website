@@ -54,16 +54,16 @@ export function sceneFromProgress(progress: number): SceneId {
 
 export function droidStand(mobile: boolean) {
   const framing = typeof window === 'undefined' ? (mobile ? 'portrait' : 'desktop') : sceneFraming()
-  if (framing === 'portrait') return { x: 0.04, y: -0.72, scale: 1.42, rotY: -0.06 }
-  if (framing === 'landscape') return { x: 0.58, y: -0.78, scale: 1.68, rotY: -0.08 }
-  return { x: 0.8, y: -0.62, scale: 2.18, rotY: -0.08 }
+  if (framing === 'portrait') return { x: 0.02, y: -1.18, scale: 2.08, rotY: -0.08 }
+  if (framing === 'landscape') return { x: 0.64, y: -1.28, scale: 2.42, rotY: -0.1 }
+  return { x: 0.88, y: -1.52, scale: 3.12, rotY: -0.1 }
 }
 
 function holdPoint(mobile: boolean) {
   const framing = typeof window === 'undefined' ? (mobile ? 'portrait' : 'desktop') : sceneFraming()
-  if (framing === 'portrait') return { x: 0.04, y: 0.58, z: 0.2 }
-  if (framing === 'landscape') return { x: 0.54, y: 0.62, z: 0.2 }
-  return { x: 0.76, y: 0.78, z: 0.22 }
+  if (framing === 'portrait') return { x: 0.0, y: 0.18, z: 0.4 }
+  if (framing === 'landscape') return { x: 0.5, y: 0.26, z: 0.42 }
+  return { x: 0.7, y: 0.3, z: 0.48 }
 }
 
 export function sampleChoreography(progress: number, mobile: boolean): Choreography {
@@ -79,27 +79,27 @@ export function sampleChoreography(progress: number, mobile: boolean): Choreogra
   const dropU = range(p, 0.2, 0.36)
   const drop = dropU * dropU
   const aperture = 0
-  const dropPlate = smoothstep(0.24, 0.3, p) * (1 - smoothstep(0.4, 0.46, p))
-  const darkness = smoothstep(0.3, 0.42, p)
-  const heroOpacity = 1 - smoothstep(0.26, 0.33, p)
-  const heroShift = smoothstep(0.28, 0.36, p) * (1 - dropPlate)
-  const heroMask = smoothstep(0.3, 0.38, p)
-  const galleryOn = 1 - smoothstep(0.3, 0.38, p)
-  const droidExit = smoothstep(0.3, 0.42, p)
-  const stationOut = 1 - smoothstep(0.48, 0.53, p)
+  const dropPlate = 0
+  const darkness = smoothstep(0.4, 0.52, p)
+  const heroOpacity = 1 - smoothstep(0.26, 0.34, p)
+  const heroShift = smoothstep(0.28, 0.38, p)
+  const heroMask = smoothstep(0.32, 0.42, p)
+  const galleryOn = 1 - smoothstep(0.38, 0.48, p)
+  const droidExit = smoothstep(0.28, 0.4, p)
+  const stationOut = 1 - smoothstep(0.5, 0.545, p)
   const stationOpacity = [
-    smoothstep(0.46, 0.52, p) * stationOut,
-    smoothstep(0.5, 0.56, p) * stationOut * 0.92,
+    smoothstep(0.43, 0.48, p) * stationOut,
+    smoothstep(0.45, 0.5, p) * stationOut * 0.92,
   ]
-  const stationDepth = [1 - smoothstep(0.46, 0.54, p), 1 - smoothstep(0.5, 0.58, p)]
-  const wormhole = smoothstep(0.52, 0.58, p) * (1 - smoothstep(0.74, 0.82, p))
-  const finale = smoothstep(0.8, 0.9, p)
+  const stationDepth = [1 - smoothstep(0.43, 0.5, p), 1 - smoothstep(0.45, 0.52, p)]
+  const wormhole = smoothstep(0.54, 0.6, p) * (1 - smoothstep(0.76, 0.84, p))
+  const finale = smoothstep(0.82, 0.92, p)
   const holdWeight = 1 - droidRelease
 
-  const holdScale = framing === 'portrait' ? 0.42 : framing === 'landscape' ? 0.52 : 0.66
+  const holdScale = framing === 'portrait' ? 0.52 : framing === 'landscape' ? 0.64 : 0.84
   const showcaseScale = mobile ? 0.72 : 0.94
   const diveScale = mobile ? 0.8 : 1.04
-  const finaleScale = mobile ? 0.96 : 1.22
+  const finaleScale = mobile ? 1.02 : 1.28
 
   let globeScale = holdScale
   if (p < 0.16) globeScale = lerp(holdScale, holdScale * 1.02, lift)
@@ -143,18 +143,18 @@ export function sampleChoreography(progress: number, mobile: boolean): Choreogra
     globeZ = lerp(0, -0.38, dive) + emerge * 0.38
   } else if (p >= 0.8) {
     globeX = 0
-    globeY = mobile ? 0.16 : 0.08
+    globeY = mobile ? 0.18 : 0.12
     globeZ = 0
   }
 
-  const heroCamY = framing === 'portrait' ? 0.28 : 0.46
-  const heroCamZ = framing === 'landscape' ? 3.35 : framing === 'portrait' ? 3.55 : 3.28
+  const heroCamY = framing === 'portrait' ? 0.16 : 0.22
+  const heroCamZ = framing === 'landscape' ? 3.22 : framing === 'portrait' ? 3.42 : 3.12
   let cameraY = heroCamY
   let cameraX = 0
   let cameraZ = heroCamZ
-  let lookX = framing === 'portrait' ? hold.x * 0.18 : 0.2
-  let lookY = framing === 'portrait' ? 0.34 : 0.58
-  let lookZ = 0.12
+  let lookX = framing === 'portrait' ? hold.x * 0.12 : 0.16
+  let lookY = framing === 'portrait' ? 0.2 : 0.28
+  let lookZ = 0.18
 
   if (p >= 0.2 && p < 0.42) {
     const follow = smoothstep(0.23, 0.32, p)
@@ -181,17 +181,18 @@ export function sampleChoreography(progress: number, mobile: boolean): Choreogra
     lookY = 0.02
     lookZ = globeZ
   } else if (p >= 0.8) {
-    cameraY = mobile ? 0.42 : 0.38
+    cameraY = mobile ? 0.36 : 0.32
     cameraX = 0
-    cameraZ = framing === 'portrait' ? 4.35 : 3.85
+    cameraZ = framing === 'portrait' ? 4.05 : 3.52
     lookX = globeX
-    lookY = globeY - 0.02
+    lookY = globeY - 0.04
     lookZ = 0
   }
 
   const floorOpacity = galleryOn
-  const starOpacity = darkness * (1 - finale * 0.12)
+  const starOpacity = darkness * (1 - wormhole) * (1 - finale * 0.12)
   const ringOpacity = finale
+  const globeOpacity = 1 - wormhole
 
   return {
     progress: p,
@@ -218,11 +219,11 @@ export function sampleChoreography(progress: number, mobile: boolean): Choreogra
     globeY,
     globeZ,
     globeSpin: p * Math.PI * 2.2 + smoothstep(0.78, 0.9, p) * 1.15,
-    globeOpacity: 1,
+    globeOpacity,
     ringOpacity,
     ringScale: lerp(0.98, 1.02, finale),
     starOpacity,
-    warpOpacity: wormhole * 0.1,
+    warpOpacity: 0,
     cameraZ,
     cameraY,
     cameraX,

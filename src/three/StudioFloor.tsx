@@ -12,7 +12,7 @@ export function StudioFloor({ mobile }: { mobile: boolean }) {
   useFrame(() => {
     const shot = sampleChoreography(experience.progress, mobile)
     if (!group.current) return
-    group.current.visible = shot.galleryOn > 0.18 && shot.dropPlate < 0.4
+    group.current.visible = shot.galleryOn > 0.18
     group.current.position.y = shot.floorY
     if (floor.current) {
       const material = floor.current.material

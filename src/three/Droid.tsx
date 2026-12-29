@@ -24,12 +24,12 @@ type RestPose = Record<string, Quaternion>
 type Offset = [number, number, number]
 
 const REST_ARMS: Record<string, Offset> = {
-  LeftShoulder: [0.08, 0.04, 0.1],
-  RightShoulder: [0.08, -0.04, -0.1],
-  LeftArm: [-1.1, 0.2, 0.4],
-  RightArm: [-1.1, -0.2, -0.4],
-  LeftForeArm: [0.3, 0.9, 0],
-  RightForeArm: [0.3, -0.9, 0],
+  LeftShoulder: [0.12, 0.08, 0.16],
+  RightShoulder: [0.12, -0.08, -0.16],
+  LeftArm: [-1.42, 0.38, 0.62],
+  RightArm: [-1.42, -0.38, -0.62],
+  LeftForeArm: [0.18, 1.18, 0.12],
+  RightForeArm: [0.18, -1.18, -0.12],
 }
 
 const OPEN_ARMS: Record<string, Offset> = {
@@ -138,7 +138,7 @@ export function Droid({ mobile }: { mobile: boolean }) {
 
     if (group.current) {
       const stand = droidStand(mobile)
-      group.current.position.set(stand.x, stand.y + shot.droidExit * 1.35, 0)
+      group.current.position.set(stand.x, stand.y + shot.droidExit * 2.35, 0)
       group.current.rotation.y = stand.rotY
       group.current.scale.setScalar(stand.scale)
 
@@ -174,7 +174,7 @@ export function Droid({ mobile }: { mobile: boolean }) {
 
       const leftNeed = bones.LeftArm ? leftShoulderNeed(bones.LeftArm, leftTarget) : Infinity
       const rightNeed = bones.RightArm ? leftShoulderNeed(bones.RightArm, rightTarget) : Infinity
-      const reachable = leftNeed < 0.72 && rightNeed < 0.72
+      const reachable = leftNeed < 1.45 && rightNeed < 1.45
       if (!debugPose && reachable && shot.grip > 0.35 && shot.holdWeight > 0.35 && group.current?.visible) {
         solveCcd([bones.LeftShoulder, bones.LeftArm, bones.LeftForeArm].filter(Boolean), bones.LeftHand, leftTarget, 14)
         solveCcd([bones.RightShoulder, bones.RightArm, bones.RightForeArm].filter(Boolean), bones.RightHand, rightTarget, 14)
