@@ -60,16 +60,16 @@ export function sceneFromProgress(progress: number): SceneId {
 
 export function droidStand(mobile: boolean) {
   const framing = typeof window === 'undefined' ? (mobile ? 'portrait' : 'desktop') : sceneFraming()
-  if (framing === 'portrait') return { x: 0.02, y: -1.02, scale: 1.86, rotY: -0.04 }
-  if (framing === 'landscape') return { x: 0.62, y: -1.12, scale: 2.22, rotY: -0.05 }
-  return { x: 0.82, y: -1.22, scale: 2.68, rotY: -0.05 }
+  if (framing === 'portrait') return { x: 0.04, y: -0.98, scale: 1.78, rotY: -0.02 }
+  if (framing === 'landscape') return { x: 0.6, y: -1.08, scale: 2.12, rotY: -0.03 }
+  return { x: 0.8, y: -1.16, scale: 2.52, rotY: -0.03 }
 }
 
 function holdPoint(mobile: boolean) {
   const framing = typeof window === 'undefined' ? (mobile ? 'portrait' : 'desktop') : sceneFraming()
-  if (framing === 'portrait') return { x: 0.0, y: 0.16, z: 0.46 }
-  if (framing === 'landscape') return { x: 0.48, y: 0.22, z: 0.5 }
-  return { x: 0.66, y: 0.24, z: 0.52 }
+  if (framing === 'portrait') return { x: 0.02, y: 0.14, z: 0.42 }
+  if (framing === 'landscape') return { x: 0.48, y: 0.18, z: 0.46 }
+  return { x: 0.66, y: 0.2, z: 0.46 }
 }
 
 export function sampleChoreography(progress: number, mobile: boolean): Choreography {
@@ -102,7 +102,7 @@ export function sampleChoreography(progress: number, mobile: boolean): Choreogra
   const finale = smoothstep(0.82, 0.92, p)
   const holdWeight = 1 - droidRelease
 
-  const holdScale = framing === 'portrait' ? 0.5 : framing === 'landscape' ? 0.62 : 0.78
+  const holdScale = framing === 'portrait' ? 0.5 : framing === 'landscape' ? 0.64 : 0.8
   const showcaseScale = mobile ? 0.72 : 0.94
   const diveScale = mobile ? 0.8 : 1.04
   const finaleScale = mobile ? 1.02 : 1.28
@@ -153,14 +153,14 @@ export function sampleChoreography(progress: number, mobile: boolean): Choreogra
     globeZ = 0
   }
 
-  const heroCamY = framing === 'portrait' ? 0.22 : 0.26
-  const heroCamZ = framing === 'landscape' ? 3.46 : framing === 'portrait' ? 3.58 : 3.42
+  const heroCamY = framing === 'portrait' ? 0.12 : 0.14
+  const heroCamZ = framing === 'landscape' ? 4.05 : framing === 'portrait' ? 4.18 : 4.08
   let cameraY = heroCamY
   let cameraX = 0
   let cameraZ = heroCamZ
-  let lookX = framing === 'portrait' ? hold.x * 0.12 : 0.18
-  let lookY = framing === 'portrait' ? 0.22 : 0.24
-  let lookZ = 0.2
+  let lookX = framing === 'portrait' ? hold.x * 0.12 : 0.16
+  let lookY = framing === 'portrait' ? 0.08 : 0.1
+  let lookZ = 0.18
 
   if (p >= 0.2 && p < 0.42) {
     const follow = smoothstep(0.23, 0.32, p)

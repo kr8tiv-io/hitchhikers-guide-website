@@ -23,12 +23,12 @@ type RestPose = Record<string, Quaternion>
 type Offset = [number, number, number]
 
 const REST_ARMS: Record<string, Offset> = {
-  LeftShoulder: [0.06, 0.1, 0.18],
-  RightShoulder: [0.06, -0.1, -0.18],
-  LeftArm: [-1.18, 0.52, 0.78],
-  RightArm: [-1.18, -0.52, -0.78],
-  LeftForeArm: [0.12, 1.22, 0.08],
-  RightForeArm: [0.12, -1.22, -0.08],
+  LeftShoulder: [0.08, 0.12, 0.22],
+  RightShoulder: [0.08, -0.12, -0.22],
+  LeftArm: [-0.92, 0.62, 0.88],
+  RightArm: [-0.92, -0.62, -0.88],
+  LeftForeArm: [0.18, 1.28, 0.12],
+  RightForeArm: [0.18, -1.28, -0.12],
 }
 
 const OPEN_ARMS: Record<string, Offset> = {
@@ -143,15 +143,15 @@ export function Droid({ mobile }: { mobile: boolean }) {
     if (bones.LeftArm && bones.RightArm && bones.LeftForeArm && bones.RightForeArm && bones.LeftHand && bones.RightHand) {
       const radius = shot.globeScale * 0.52
       chest.set(shot.globeX, shot.globeY, shot.globeZ)
-      leftTarget.set(chest.x + radius * 0.94, chest.y - radius * 0.22, chest.z + radius * 0.28)
-      rightTarget.set(chest.x - radius * 0.94, chest.y - radius * 0.22, chest.z + radius * 0.28)
+      leftTarget.set(chest.x + radius * 0.9, chest.y - radius * 0.28, chest.z + radius * 0.34)
+      rightTarget.set(chest.x - radius * 0.9, chest.y - radius * 0.28, chest.z + radius * 0.34)
 
       const leftNeed = bones.LeftArm ? leftShoulderNeed(bones.LeftArm, leftTarget) : Infinity
       const rightNeed = bones.RightArm ? leftShoulderNeed(bones.RightArm, rightTarget) : Infinity
-      const reachable = leftNeed < 1.45 && rightNeed < 1.45
+      const reachable = leftNeed < 1.7 && rightNeed < 1.7
       if (!debugPose && reachable && shot.grip > 0.35 && shot.holdWeight > 0.35 && group.current?.visible) {
-        solveCcd([bones.LeftShoulder, bones.LeftArm, bones.LeftForeArm].filter(Boolean), bones.LeftHand, leftTarget, 14)
-        solveCcd([bones.RightShoulder, bones.RightArm, bones.RightForeArm].filter(Boolean), bones.RightHand, rightTarget, 14)
+        solveCcd([bones.LeftShoulder, bones.LeftArm, bones.LeftForeArm].filter(Boolean), bones.LeftHand, leftTarget, 28)
+        solveCcd([bones.RightShoulder, bones.RightArm, bones.RightForeArm].filter(Boolean), bones.RightHand, rightTarget, 28)
       }
 
       if (typeof window !== 'undefined') {
@@ -184,23 +184,37 @@ export function Droid({ mobile }: { mobile: boolean }) {
         }
       }
 
-      const curl = shot.grip * 1.05
-      applyOffset(bones.LeftHandIndex1, pose.LeftHandIndex1, curl, 0, 0.12)
-      applyOffset(bones.RightHandIndex1, pose.RightHandIndex1, curl, 0, -0.12)
-      applyOffset(bones.LeftHandIndex2, pose.LeftHandIndex2, curl * 0.85, 0, 0)
-      applyOffset(bones.RightHandIndex2, pose.RightHandIndex2, curl * 0.85, 0, 0)
-      applyOffset(bones.LeftHandMiddle1, pose.LeftHandMiddle1, curl * 0.95, 0, 0)
-      applyOffset(bones.RightHandMiddle1, pose.RightHandMiddle1, curl * 0.95, 0, 0)
-      applyOffset(bones.LeftHandMiddle2, pose.LeftHandMiddle2, curl * 0.8, 0, 0)
-      applyOffset(bones.RightHandMiddle2, pose.RightHandMiddle2, curl * 0.8, 0, 0)
-      applyOffset(bones.LeftHandRing1, pose.LeftHandRing1, curl * 0.9, 0, 0)
-      applyOffset(bones.RightHandRing1, pose.RightHandRing1, curl * 0.9, 0, 0)
-      applyOffset(bones.LeftHandPinky1, pose.LeftHandPinky1, curl * 0.82, 0, -0.08)
-      applyOffset(bones.RightHandPinky1, pose.RightHandPinky1, curl * 0.82, 0, 0.08)
-      applyOffset(bones.LeftHand, pose.LeftHand, 0.18, 0.42, 0.55)
-      applyOffset(bones.RightHand, pose.RightHand, 0.18, -0.42, -0.55)
-      applyOffset(bones.LeftHandThumb1, pose.LeftHandThumb1, curl * 0.28, 0.16, 0.08)
-      applyOffset(bones.RightHandThumb1, pose.RightHandThumb1, curl * 0.28, -0.16, -0.08)
+      const fingerDebug =
+        typeof window !== 'undefined'
+          ? (window as Window & { __forceFingers?: Record<string, Offset> }).__forceFingers
+          : undefined
+      if (fingerDebug) {
+        for (const [name, value] of Object.entries(fingerDebug)) {
+          applyOffset(bones[name], pose[name], value[0], value[1], value[2])
+        }
+      } else {
+        const curl = 0.42 + shot.grip * 0.72
+        applyOffset(bones.LeftHand, pose.LeftHand, -0.42, 0.18, 0.22)
+        applyOffset(bones.RightHand, pose.RightHand, -0.42, -0.18, -0.22)
+        applyOffset(bones.LeftHandIndex1, pose.LeftHandIndex1, 0.08, -curl, 0.18)
+        applyOffset(bones.RightHandIndex1, pose.RightHandIndex1, 0.08, curl, -0.18)
+        applyOffset(bones.LeftHandIndex2, pose.LeftHandIndex2, 0.04, -curl * 0.9, 0)
+        applyOffset(bones.RightHandIndex2, pose.RightHandIndex2, 0.04, curl * 0.9, 0)
+        applyOffset(bones.LeftHandMiddle1, pose.LeftHandMiddle1, 0.06, -curl * 0.95, 0)
+        applyOffset(bones.RightHandMiddle1, pose.RightHandMiddle1, 0.06, curl * 0.95, 0)
+        applyOffset(bones.LeftHandMiddle2, pose.LeftHandMiddle2, 0.04, -curl * 0.85, 0)
+        applyOffset(bones.RightHandMiddle2, pose.RightHandMiddle2, 0.04, curl * 0.85, 0)
+        applyOffset(bones.LeftHandRing1, pose.LeftHandRing1, 0.05, -curl * 0.9, 0)
+        applyOffset(bones.RightHandRing1, pose.RightHandRing1, 0.05, curl * 0.9, 0)
+        applyOffset(bones.LeftHandPinky1, pose.LeftHandPinky1, 0.04, -curl * 0.82, -0.06)
+        applyOffset(bones.RightHandPinky1, pose.RightHandPinky1, 0.04, curl * 0.82, 0.06)
+        applyOffset(bones.LeftHandThumb1, pose.LeftHandThumb1, 0.12, 0.08, 0.72)
+        applyOffset(bones.RightHandThumb1, pose.RightHandThumb1, 0.12, -0.08, -0.72)
+        applyOffset(bones.LeftHandThumb2, pose.LeftHandThumb2, 0.18, 0, 0.22)
+        applyOffset(bones.RightHandThumb2, pose.RightHandThumb2, 0.18, 0, -0.22)
+        applyOffset(bones.LeftHandThumb3, pose.LeftHandThumb3, 0.12, 0, 0.1)
+        applyOffset(bones.RightHandThumb3, pose.RightHandThumb3, 0.12, 0, -0.1)
+      }
     }
   })
 

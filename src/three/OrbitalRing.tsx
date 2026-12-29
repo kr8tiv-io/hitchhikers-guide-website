@@ -38,7 +38,7 @@ export function OrbitalRing({ mobile }: { mobile: boolean }) {
     group.current.visible = shot.ringOpacity > 0.02
     group.current.position.set(shot.globeX, shot.globeY, shot.globeZ)
     group.current.scale.setScalar((mobile ? 1.48 : 2.02) * shot.ringScale)
-    group.current.rotation.x = 0.46 + experience.pointer.y * 0.03
+    group.current.rotation.x = 0.78 + experience.pointer.y * 0.03
     group.current.rotation.y = experience.pointer.x * 0.04
     group.current.rotation.z = -0.03
     if (spinner.current) spinner.current.rotation.y = shot.ringSpin

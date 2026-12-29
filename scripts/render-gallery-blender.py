@@ -48,7 +48,7 @@ def setup() -> None:
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE_NEXT"
     if hasattr(scene, "eevee"):
-        scene.eevee.taa_render_samples = 32
+        scene.eevee.taa_render_samples = 16
     scene.render.resolution_x = WIDTH
     scene.render.resolution_y = HEIGHT
     scene.render.fps = 24
