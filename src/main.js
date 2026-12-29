@@ -3,12 +3,11 @@ import {
   FILM,
   PHASES,
   assetUrl,
-  clamp,
   isPortraitFilm,
   rangeOpacity,
   smoothstep,
 } from './film.js';
-import { FilmStage } from './scrub.js';
+import { FilmStage } from './playback.js';
 import { ArtifactLayer } from './artifacts.js';
 
 const pin = document.getElementById('top');
@@ -23,15 +22,20 @@ const scrimClosing = document.getElementById('scrim-closing');
 const scrimNav = document.getElementById('scrim-nav');
 const still = document.getElementById('still');
 const sampleDrawer = document.getElementById('sample-drawer');
+const featurePanel = document.getElementById('feature-panel');
 const motionToggle = document.getElementById('motion-toggle');
+const filmControls = document.getElementById('film-controls');
+const pauseToggle = document.getElementById('film-pause');
+const replayButton = document.getElementById('film-replay');
+const playGate = document.getElementById('film-play');
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 let forceStill = reduced.matches;
 let film = null;
 let artifacts = null;
 let accentsReady = false;
-let progress = 0;
 let time = 0;
+let chromeRaf = 0;
 
 function plateMode() {
   return isPortraitFilm() ? 'mobile' : 'desktop';
@@ -53,9 +57,8 @@ function fillPhases() {
   });
 }
 
-function pinProgress() {
-  const max = Math.max(1, pin.offsetHeight - window.innerHeight);
-  return clamp(window.scrollY / max, 0, 1);
+function panelsOpen() {
+  return !sampleDrawer.hidden || !featurePanel.hidden;
 }
 
 function setStill(on) {
@@ -64,10 +67,33 @@ function setStill(on) {
   still.hidden = !on;
   motionToggle.hidden = false;
   motionToggle.textContent = on ? 'Play the film' : 'Less motion';
+  filmControls.hidden = on;
+  playGate.hidden = true;
   if (on) {
+    film?.pause();
     nav.classList.remove('is-dark');
     artifacts?.close();
   }
+}
+
+function syncControls() {
+  if (forceStill || !film || !film.ready) {
+    filmControls.hidden = true;
+    playGate.hidden = true;
+    return;
+  }
+  const blocked = film.blocked && !film.isPlaying();
+  playGate.hidden = !blocked;
+  filmControls.hidden = blocked;
+  const ended = film.ended || film.story.ended;
+  if (ended) {
+    pauseToggle.hidden = true;
+    replayButton.hidden = false;
+    return;
+  }
+  pauseToggle.hidden = false;
+  replayButton.hidden = true;
+  pauseToggle.textContent = film.userPaused ? 'Play the film' : 'Pause the film';
 }
 
 function updateChrome() {
@@ -78,12 +104,11 @@ function updateChrome() {
   scrimHero.style.opacity = String(isPortraitFilm() && heroOpacity > 0.05 ? 1 : 0);
 
   const theme = smoothstep(FILM.beats.navTheme.start, FILM.beats.navTheme.end, time);
-  const pastFilm = window.scrollY > pin.offsetHeight - window.innerHeight * 0.2;
+  const pastFilm = window.scrollY > pin.offsetHeight * 0.55;
   const brightPortal = !pastFilm && time >= 4.85 && time <= 6.55;
   nav.classList.toggle('is-dark', theme > 0.45 || pastFilm || brightPortal);
   nav.classList.toggle('is-bright-nav', !pastFilm && ((time >= 12.15 && time <= 19.85) || brightPortal));
   stage.classList.toggle('is-space', theme > 0.2);
-  // Bright portal and vortex frames need a scrim so the nav stays readable.
   const navScrim = pastFilm
     ? 0
     : Math.max(
@@ -118,47 +143,58 @@ function updateChrome() {
   scrimClosing.style.opacity = String(Math.max(closingOpacity, rangeOpacity(time, 24.6, 27, 0.3) * 0.35));
 
   artifacts?.update(time);
+  syncControls();
 
   window.__film = {
-    progress,
     time,
-    drawnTime: film?.showingIdle ? 0 : film?.drawnTime ?? -1,
-    idle: Boolean(film?.showingIdle),
+    currentTime: film?.story?.currentTime ?? 0,
+    paused: Boolean(film?.story?.paused),
+    ended: Boolean(film?.ended || film?.story?.ended),
+    playbackRate: film?.story?.playbackRate ?? 0,
     ready: Boolean(film?.ready),
     failed: Boolean(film?.failed),
+    blocked: Boolean(film?.blocked),
     mode: plateMode(),
     accentsReady,
+    src: film?.story?.currentSrc || '',
   };
 }
 
-function onScroll() {
+function syncPanelPause() {
+  if (!film || forceStill) return;
+  film.setPanelPaused(panelsOpen());
+}
+
+function tickChrome() {
+  chromeRaf = requestAnimationFrame(tickChrome);
   if (forceStill || !film) return;
-  progress = pinProgress();
-  time = progress * FILM.duration;
-  if (progress <= 0.001) {
-    film.setIdle(true);
-    time = 0;
-  } else {
-    film.setIdle(false);
-    film.seek(time);
-  }
+  time = film.currentTime();
+  syncPanelPause();
   updateChrome();
 }
 
 function openSample() {
   sampleDrawer.hidden = false;
+  syncPanelPause();
 }
 function closeSample() {
   sampleDrawer.hidden = true;
+  syncPanelPause();
 }
 
 function goShowcase(event) {
   event.preventDefault();
   const target = document.getElementById('showcase');
-  const top = forceStill ? target.offsetTop : pin.offsetHeight;
-  window.scrollTo({ top, behavior: reduced.matches ? 'auto' : 'smooth' });
+  window.scrollTo({ top: target.offsetTop, behavior: reduced.matches ? 'auto' : 'smooth' });
   history.replaceState(null, '', '#showcase');
   target.focus({ preventScroll: true });
+}
+
+async function startPlayback() {
+  if (!film || forceStill) return;
+  const started = await film.play();
+  film.blocked = !started;
+  syncControls();
 }
 
 async function bootFilm() {
@@ -170,9 +206,7 @@ async function bootFilm() {
   film = new FilmStage({
     stage,
     poster: document.getElementById('poster'),
-    idle: document.getElementById('idle'),
     story: document.getElementById('story'),
-    canvas: document.getElementById('canvas'),
     backdrop: document.getElementById('backdrop'),
   });
   const ok = await film.load();
@@ -181,45 +215,23 @@ async function bootFilm() {
     return;
   }
   motionToggle.hidden = false;
-  artifacts = new ArtifactLayer(document.getElementById('accents'), document.getElementById('feature-panel'));
+  await startPlayback();
+  updateChrome();
+  if (!chromeRaf) tickChrome();
+  film.onFrame = () => {
+    if (forceStill || !film) return;
+    time = film.currentTime();
+    syncPanelPause();
+    updateChrome();
+  };
+  artifacts = new ArtifactLayer(document.getElementById('accents'), featurePanel);
   artifacts.load().then(() => {
     accentsReady = true;
-    onScroll();
+    updateChrome();
   }).catch((error) => {
     console.warn('Guide artifacts could not load', error);
     document.getElementById('accents').hidden = true;
   });
-  onScroll();
-  if (new URLSearchParams(location.search).has('capture')) {
-    document.body.classList.add('is-capture');
-    film.idleHold = true;
-    window.__capture = {
-      async show(nextTime, captureTime) {
-        artifacts.captureTime = captureTime;
-        if (nextTime <= 0.001) {
-          window.scrollTo(0, 0);
-          film.setIdle(true);
-          await film.seekIdle(film.idleTimeFor(captureTime));
-          progress = 0;
-          time = 0;
-        } else {
-          const max = Math.max(1, pin.offsetHeight - window.innerHeight);
-          window.scrollTo(0, (nextTime / FILM.duration) * max);
-          progress = pinProgress();
-          time = progress * FILM.duration;
-          await film.seekAndDraw(time);
-        }
-        updateChrome();
-        artifacts.captureTime = captureTime;
-        artifacts.renderFrame();
-        return window.__film;
-      },
-      paint(captureTime) {
-        artifacts.captureTime = captureTime;
-        artifacts.renderFrame();
-      },
-    };
-  }
 }
 
 fillPhases();
@@ -228,21 +240,44 @@ applyPlateAssets();
 document.querySelectorAll('[data-sample]').forEach((button) => button.addEventListener('click', openSample));
 document.querySelector('[data-close-sample]').addEventListener('click', closeSample);
 document.querySelectorAll('[data-showcase]').forEach((link) => link.addEventListener('click', goShowcase));
-motionToggle.addEventListener('click', () => {
+pauseToggle.addEventListener('click', () => {
+  if (!film) return;
+  film.setUserPaused(!film.userPaused);
+  syncControls();
+});
+replayButton.addEventListener('click', async () => {
+  if (!film) return;
+  await film.replay();
+  time = 0;
+  updateChrome();
+});
+playGate.addEventListener('click', async () => {
+  if (!film) return;
+  film.userPaused = false;
+  await startPlayback();
+});
+motionToggle.addEventListener('click', async () => {
   setStill(!forceStill);
-  if (!forceStill && !film) bootFilm();
-  else onScroll();
+  if (!forceStill && !film) await bootFilm();
+  else if (!forceStill) {
+    film.userPaused = false;
+    await startPlayback();
+    updateChrome();
+  }
 });
 window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     closeSample();
     artifacts?.close();
+    syncPanelPause();
   }
 });
-window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('scroll', () => {
+  if (!forceStill) updateChrome();
+}, { passive: true });
 window.addEventListener('resize', () => {
   applyPlateAssets();
-  onScroll();
+  if (!forceStill) updateChrome();
 });
 reduced.addEventListener('change', () => {
   if (reduced.matches) setStill(true);
@@ -251,7 +286,7 @@ reduced.addEventListener('change', () => {
 if (location.hash === '#showcase') {
   requestAnimationFrame(() => {
     const target = document.getElementById('showcase');
-    window.scrollTo(0, forceStill ? target.offsetTop : pin.offsetHeight);
+    window.scrollTo(0, target.offsetTop);
     target.focus({ preventScroll: true });
   });
 }

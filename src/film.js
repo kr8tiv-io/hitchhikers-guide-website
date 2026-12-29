@@ -32,12 +32,8 @@ export const FILM = {
       idleCalmEnd: 0.25,
     },
   },
-  pinVh: {
-    desktop: 460,
-    mobile: 400,
-  },
   beats: {
-    heroFade: { start: 0.28, end: 1.62 },
+    heroFade: { start: 3.4, end: 4.2 },
     dropClear: { start: 2.05, end: 5.35 },
     navTheme: { start: 5.15, end: 5.65 },
     nebula: { start: 5.4, end: 9.5 },

@@ -53,6 +53,10 @@ function reducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+function nextFrame() {
+  return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+}
+
 export class ArtifactLayer {
   constructor(host, panel) {
     this.host = host;
@@ -85,11 +89,7 @@ export class ArtifactLayer {
     this.renderer.toneMappingExposure = 1.02;
     this.renderer.setClearColor(0x000000, 0);
 
-    this.scenes = {
-      studio: this.makeScene('studio'),
-      space: this.makeScene('space'),
-      'bright-space': this.makeScene('bright-space'),
-    };
+    this.scenes = {};
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
     this.camera.position.set(0, 0.16, 2.95);
     this.panelCamera = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
@@ -97,6 +97,7 @@ export class ArtifactLayer {
     this.panelBase = { x: 0, y: 0, z: 0 };
     this.captureTime = null;
     this.clock = 0;
+    this.paintCursor = 0;
 
     this.bindPanel();
     this.mountButtons();
@@ -181,16 +182,24 @@ export class ArtifactLayer {
     });
   }
 
+  async ensureScenes() {
+    for (const mode of ['studio', 'space', 'bright-space']) {
+      if (this.scenes[mode]) continue;
+      this.scenes[mode] = this.makeScene(mode);
+      await nextFrame();
+    }
+  }
+
   async load() {
     if (MeshoptDecoder.ready) await MeshoptDecoder.ready;
-    await Promise.all(
-      ARTIFACTS.map(async (artifact) => {
-        const gltf = await this.loader.loadAsync(assetUrl(artifact.file));
-        const root = gltf.scene;
-        fitObject(root, artifact.fit || 1.28);
-        this.models.set(artifact.id, root);
-      }),
-    );
+    await this.ensureScenes();
+    for (const artifact of ARTIFACTS) {
+      const gltf = await this.loader.loadAsync(assetUrl(artifact.file));
+      const root = gltf.scene;
+      fitObject(root, artifact.fit || 1.28);
+      this.models.set(artifact.id, root);
+      await nextFrame();
+    }
     try {
       const ringGltf = await this.loader.loadAsync(assetUrl('film/models/hitchhiker-orbital-ring.glb'));
       this.ring = ringGltf.scene;
@@ -198,6 +207,7 @@ export class ArtifactLayer {
     } catch {
       this.ring = null;
     }
+    await nextFrame();
     try {
       const globeGltf = await this.loader.loadAsync(assetUrl('film/models/hitchhiker-globe-web.glb'));
       this.globe = globeGltf.scene;
@@ -481,6 +491,7 @@ export class ArtifactLayer {
 
   paint(root, ctx, canvas, camera = this.camera) {
     const scene = this.scenes[this.mode] || this.scenes.space;
+    if (!scene) return;
     const previous = this.renderer.getSize(new THREE.Vector2());
     if (previous.x !== canvas.width || previous.y !== canvas.height) {
       this.renderer.setSize(canvas.width, canvas.height, false);
@@ -565,16 +576,20 @@ export class ArtifactLayer {
     const time = this.now();
     const dt = this.clock ? Math.min(0.05, Math.max(0, time - this.clock)) : 1 / 60;
     this.clock = time;
-    this.items.forEach((item) => {
-      if (!item.root || item.opacity <= 0.02) return;
+    const visible = this.items.filter((item) => item.root && item.opacity > 0.02);
+    visible.forEach((item) => {
       if (item.reaction > 0) {
         const age = time - item.reactionStarted;
         item.reaction = Math.max(0, 1 - age / 0.92);
       }
       if (!reducedMotion()) item.sway = item.sway + dt * 1.08;
       this.applyPose(item, item.reaction);
-      this.paintAccent(item);
     });
+    if (visible.length) {
+      const item = visible[this.paintCursor % visible.length];
+      this.paintCursor += 1;
+      this.paintAccent(item);
+    }
 
     if (!this.panel.hidden && this.openId && this.panelInner) {
       const scene = this.scenes[this.mode] || this.scenes.space;
