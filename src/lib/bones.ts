@@ -19,8 +19,16 @@ const ALIASES: Record<string, string[]> = {
   RightHandThumb1: ['mixamorig:RightHandThumb1', 'mixamorigRightHandThumb1', 'RightHandThumb1'],
   LeftHandIndex1: ['mixamorig:LeftHandIndex1', 'mixamorigLeftHandIndex1', 'LeftHandIndex1'],
   RightHandIndex1: ['mixamorig:RightHandIndex1', 'mixamorigRightHandIndex1', 'RightHandIndex1'],
+  LeftHandIndex2: ['mixamorig:LeftHandIndex2', 'mixamorigLeftHandIndex2', 'LeftHandIndex2'],
+  RightHandIndex2: ['mixamorig:RightHandIndex2', 'mixamorigRightHandIndex2', 'RightHandIndex2'],
   LeftHandMiddle1: ['mixamorig:LeftHandMiddle1', 'mixamorigLeftHandMiddle1', 'LeftHandMiddle1'],
   RightHandMiddle1: ['mixamorig:RightHandMiddle1', 'mixamorigRightHandMiddle1', 'RightHandMiddle1'],
+  LeftHandMiddle2: ['mixamorig:LeftHandMiddle2', 'mixamorigLeftHandMiddle2', 'LeftHandMiddle2'],
+  RightHandMiddle2: ['mixamorig:RightHandMiddle2', 'mixamorigRightHandMiddle2', 'RightHandMiddle2'],
+  LeftHandRing1: ['mixamorig:LeftHandRing1', 'mixamorigLeftHandRing1', 'LeftHandRing1'],
+  RightHandRing1: ['mixamorig:RightHandRing1', 'mixamorigRightHandRing1', 'RightHandRing1'],
+  LeftHandPinky1: ['mixamorig:LeftHandPinky1', 'mixamorigLeftHandPinky1', 'LeftHandPinky1'],
+  RightHandPinky1: ['mixamorig:RightHandPinky1', 'mixamorigRightHandPinky1', 'RightHandPinky1'],
 }
 
 export type BoneMap = Record<string, Object3D>

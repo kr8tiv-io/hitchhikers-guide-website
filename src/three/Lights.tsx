@@ -33,7 +33,7 @@ export function Lights({ mobile }: { mobile: boolean }) {
 
   useFrame((state) => {
     const shot = sampleChoreography(experience.progress, mobile)
-    state.scene.environmentIntensity = lerp(0.42, 1.05, shot.galleryOn) + shot.finale * 0.18
+    state.scene.environmentIntensity = lerp(0.42, 1.05, shot.galleryOn) + shot.finale * 0.38
   })
 
   return (

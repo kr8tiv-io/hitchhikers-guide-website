@@ -21,41 +21,42 @@ function noise(x, y) {
 window.__hero = (t) => {
   const drift = Math.sin(t * Math.PI * 2) * 8
   const wall = ctx.createLinearGradient(0, 0, 0, 1080)
-  wall.addColorStop(0, '#fbfbfc')
-  wall.addColorStop(0.58, '#f4f5f7')
-  wall.addColorStop(1, '#eceef1')
+  wall.addColorStop(0, '#ffffff')
+  wall.addColorStop(0.55, '#f7f8fa')
+  wall.addColorStop(1, '#eef1f4')
   ctx.fillStyle = wall
   ctx.fillRect(0, 0, 1920, 1080)
 
-  const leftWash = ctx.createRadialGradient(260, 160, 30, 320, 240, 820)
-  leftWash.addColorStop(0, 'rgba(255,255,255,0.72)')
+  const leftWash = ctx.createRadialGradient(280, 180, 40, 360, 260, 780)
+  leftWash.addColorStop(0, 'rgba(255,255,255,0.9)')
   leftWash.addColorStop(1, 'rgba(255,255,255,0)')
   ctx.fillStyle = leftWash
-  ctx.fillRect(0, 0, 1200, 920)
+  ctx.fillRect(0, 0, 1280, 940)
 
-  const strip = ctx.createLinearGradient(1688, 0, 1788, 0)
-  strip.addColorStop(0, 'rgba(255,255,255,0)')
-  strip.addColorStop(0.42, 'rgba(255,255,255,0.98)')
-  strip.addColorStop(0.72, 'rgba(255,255,255,0.55)')
-  strip.addColorStop(1, 'rgba(236,238,242,0)')
+  const strip = ctx.createLinearGradient(1648, 0, 1860, 0)
+  strip.addColorStop(0, 'rgba(226,232,238,0)')
+  strip.addColorStop(0.28, 'rgba(255,255,255,0.55)')
+  strip.addColorStop(0.5, 'rgba(255,255,255,1)')
+  strip.addColorStop(0.72, 'rgba(255,255,255,0.62)')
+  strip.addColorStop(1, 'rgba(226,232,238,0)')
   ctx.fillStyle = strip
-  ctx.fillRect(1660, 36, 180, 760)
+  ctx.fillRect(1620, 0, 260, 820)
 
-  const slit = ctx.createLinearGradient(1768, 0, 1810, 0)
+  const slit = ctx.createLinearGradient(1748, 0, 1796, 0)
   slit.addColorStop(0, 'rgba(255,255,255,0)')
   slit.addColorStop(0.5, 'rgba(255,255,255,1)')
-  slit.addColorStop(1, 'rgba(255,255,255,0)')
+  slit.addColorStop(1, 'rgba(214,222,230,0)')
   ctx.fillStyle = slit
-  ctx.fillRect(1754, 48, 64, 740)
+  ctx.fillRect(1736, 24, 72, 780)
 
   const horizon = 742
   const floor = ctx.createLinearGradient(0, horizon, 0, 1080)
-  floor.addColorStop(0, '#f1f2f4')
-  floor.addColorStop(1, '#e6e8ec')
+  floor.addColorStop(0, '#f4f6f8')
+  floor.addColorStop(1, '#e4e8ed')
   ctx.fillStyle = floor
   ctx.fillRect(0, horizon, 1920, 338)
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.85)'
+  ctx.strokeStyle = 'rgba(255,255,255,0.95)'
   ctx.lineWidth = 2
   ctx.beginPath()
   ctx.moveTo(0, horizon)
@@ -66,12 +67,12 @@ window.__hero = (t) => {
   ctx.beginPath()
   ctx.rect(0, horizon, 1920, 338)
   ctx.clip()
-  ctx.strokeStyle = 'rgba(186, 190, 198, 0.38)'
-  ctx.lineWidth = 1
-  for (let i = 1; i <= 10; i++) {
-    const u = i / 10
-    const y = horizon + Math.pow(u, 1.45) * 340
-    ctx.globalAlpha = 0.16 + u * 0.28
+  ctx.strokeStyle = 'rgba(168, 176, 186, 0.55)'
+  ctx.lineWidth = 1.2
+  for (let i = 1; i <= 12; i++) {
+    const u = i / 12
+    const y = horizon + Math.pow(u, 1.38) * 340
+    ctx.globalAlpha = 0.28 + u * 0.42
     ctx.beginPath()
     ctx.moveTo(0, y)
     ctx.lineTo(1920, y)
@@ -79,7 +80,7 @@ window.__hero = (t) => {
   }
   const vanish = 1040 + drift
   for (let i = -18; i <= 18; i++) {
-    ctx.globalAlpha = 0.2
+    ctx.globalAlpha = 0.34
     ctx.beginPath()
     ctx.moveTo(vanish + i * 12, horizon)
     ctx.lineTo(vanish + i * 92, 1100)
@@ -89,7 +90,7 @@ window.__hero = (t) => {
 
   const img = ctx.getImageData(0, 0, 1920, 1080)
   for (let i = 0; i < img.data.length; i += 16) {
-    const n = (noise(i, t * 40) - 0.5) * 6
+    const n = (noise(i, t * 40) - 0.5) * 2.4
     img.data[i] = Math.max(0, Math.min(255, img.data[i] + n))
     img.data[i + 1] = Math.max(0, Math.min(255, img.data[i + 1] + n))
     img.data[i + 2] = Math.max(0, Math.min(255, img.data[i + 2] + n))
@@ -208,9 +209,7 @@ if (!encodeAll) {
   await browser.close()
   encode(path.join(work, 'hero/f%03d.png'), '/workspace/public/video/gallery-hero-loop.mp4', '/workspace/public/video/gallery-hero-loop.webm', 24)
   encode(path.join(work, 'drop/f%03d.png'), '/workspace/public/video/drop-floor-loop.mp4', '/workspace/public/video/drop-floor-loop.webm', 24)
-  encode(path.join(work, 'vortex/f%03d.png'), '/workspace/public/video/vortex-tunnel.mp4', '/workspace/public/video/vortex-tunnel.webm', 24)
   spawnSync('ffmpeg', ['-y', '-i', path.join(work, 'hero/f000.png'), '-vf', 'scale=1600:900', '-quality', '80', '/workspace/public/video/gallery-hero-poster.webp'], { stdio: 'inherit' })
   spawnSync('ffmpeg', ['-y', '-i', path.join(work, 'drop/f000.png'), '-vf', 'scale=1600:900', '-quality', '80', '/workspace/public/video/drop-floor-poster.webp'], { stdio: 'inherit' })
-  spawnSync('ffmpeg', ['-y', '-i', path.join(work, 'vortex/f000.png'), '-vf', 'scale=1600:900', '-quality', '80', '/workspace/public/video/vortex-tunnel-poster.webp'], { stdio: 'inherit' })
   console.log('plates encoded')
 }

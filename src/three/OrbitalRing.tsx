@@ -20,10 +20,10 @@ export function OrbitalRing({ mobile }: { mobile: boolean }) {
         const material = node.material
         if (material instanceof MeshStandardMaterial) {
           node.material = material.clone()
-          node.material.envMapIntensity = 1.35
-          node.material.metalness = Math.max(node.material.metalness ?? 0.4, 0.78)
-          node.material.roughness = Math.min(node.material.roughness ?? 0.4, 0.32)
-          node.material.color.multiplyScalar(0.92)
+          node.material.envMapIntensity = 1.72
+          node.material.metalness = Math.max(node.material.metalness ?? 0.4, 0.9)
+          node.material.roughness = Math.min(node.material.roughness ?? 0.4, 0.2)
+          node.material.color.multiplyScalar(1.02)
         }
         node.castShadow = true
         node.receiveShadow = true
@@ -37,10 +37,10 @@ export function OrbitalRing({ mobile }: { mobile: boolean }) {
     if (!group.current) return
     group.current.visible = shot.ringOpacity > 0.02
     group.current.position.set(shot.globeX, shot.globeY, shot.globeZ)
-    group.current.scale.setScalar((mobile ? 1.62 : 2.28) * shot.ringScale)
-    group.current.rotation.x = 0.22 + experience.pointer.y * 0.03
+    group.current.scale.setScalar((mobile ? 1.48 : 2.02) * shot.ringScale)
+    group.current.rotation.x = 0.46 + experience.pointer.y * 0.03
     group.current.rotation.y = experience.pointer.x * 0.04
-    group.current.rotation.z = -0.08
+    group.current.rotation.z = -0.03
     if (spinner.current) spinner.current.rotation.y = shot.ringSpin
 
     cloned.traverse((node) => {
